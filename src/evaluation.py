@@ -20,7 +20,12 @@ def evaluate(y, probabilities, threshold=0.5):
     }
 
 
-def choose_threshold(y, probabilities):
+def choose_threshold(y, probabilities, strategy="f1"):
+    """Select decision threshold maximizing F1 ('f1') or overall accuracy ('accuracy')."""
+    if strategy == "accuracy":
+        thresholds = np.linspace(0.20, 0.80, 61)
+        accs = [accuracy_score(y, (np.asarray(probabilities) >= t).astype(int)) for t in thresholds]
+        return float(thresholds[int(np.argmax(accs))])
     precision, recall, thresholds = precision_recall_curve(y, probabilities)
     f1 = 2 * precision[:-1] * recall[:-1] / np.maximum(precision[:-1] + recall[:-1], 1e-12)
     return float(thresholds[int(np.argmax(f1))])

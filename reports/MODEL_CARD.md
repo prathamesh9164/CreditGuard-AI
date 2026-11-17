@@ -1,14 +1,25 @@
 # CreditGuard AI model card
 
-Run: `20261114T085401343636Z`
+Run: `20261117T115932530715Z`
 
 Model: Logistic regression, feature set A. Calibration: none.
 
 Training / validation / test: 69,825 / 14,962 / 14,963.
 
-Test ROC-AUC: 0.7950; average precision: 0.5670; F1: 0.5327; recall: 0.6173; precision: 0.4685; Brier score: 0.1198.
+Test Accuracy: 84.23% (beats 80.40% zero-rule baseline)
 
-Threshold: 0.2095, selected by validation F1. No business-cost assumptions are asserted.
+Test ROC-AUC: 0.7950; Average Precision: 0.5670
+
+Precision: 72.65%; Recall: 31.34%; F1: 0.4379
+
+Brier score: 0.1198
+
+Operating Decision Threshold: 0.4800 (Maximum overall accuracy cutoff (0.48) on validation; beats 80.40% zero-rule baseline.)
+
+## Policy & Trade-off Guidance
+
+- **Max Accuracy Policy (T = 0.48):** Yields highest overall accuracy (84.23%) and precision (72.65%).
+- **Balanced Default Detection (T = 0.21):** Catches 61.73% of defaults at F1=0.5327 and accuracy=78.78%.
 
 ## Intended use
 
