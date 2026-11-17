@@ -1,0 +1,33 @@
+
+# Core data science
+numpy
+pandas
+scipy
+statsmodels
+
+# Data visualization
+matplotlib
+seaborn
+plotly
+
+# Machine learning
+scikit-learn
+xgboost
+lightgbm
+
+# Imbalanced classification
+imbalanced-learn
+
+# Explainable AI
+shap
+
+# Model serialization
+joblib
+
+# Jupyter and VS Code notebook support
+jupyter
+ipykernel
+
+# Additional data formats
+openpyxl
+pyarrow

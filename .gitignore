@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+
+# Raw & processed datasets
+data/raw/*.csv
+data/processed/*.csv
+data/processed/splits/*.csv
+data/processed/splits/*.npz
+
+# Temporary files
+*.log
+.DS_Store
+
+# Model artifacts
+models/*.joblib
+models/*.pkl
+reports/runs/**/*.joblib
+
+# Test artifacts
+reports/tmp_test/
+# CreditGuard application runtime and local monitoring
+.venv-app/
+.pytest_cache/
+reports/prediction_events.sqlite3*
+reports/sample_predictions.csv

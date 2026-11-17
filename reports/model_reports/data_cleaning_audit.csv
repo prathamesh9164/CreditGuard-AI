@@ -1,0 +1,3 @@
+Operation,Affected_Records,Reason
+Remove exact duplicate records,250,Exact duplicate observations should not be counted repeatedly.
+Replace invalid age values with missing,97,Age outside the defined customer population range.
