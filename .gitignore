@@ -23,6 +23,7 @@ data/processed/splits/*.npz
 
 # Model artifacts
 models/*.joblib
+!models/creditguard_model.joblib
 models/*.pkl
 reports/runs/**/*.joblib
 

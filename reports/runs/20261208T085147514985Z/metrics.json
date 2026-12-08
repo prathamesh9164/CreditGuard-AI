@@ -1,0 +1,601 @@
+{
+  "schema_version": 1,
+  "run_id": "20261208T085147514985Z",
+  "created_at": "2026-12-08T08:53:33.345717+00:00",
+  "dataset": "CreditGuard synthetic credit risk",
+  "synthetic": true,
+  "target": "default_next_month",
+  "model_name": "XGBoost",
+  "feature_set": "B",
+  "threshold": 0.5900000000000001,
+  "threshold_policy": "Maximum overall accuracy cutoff (0.59) on validation; beats 80.40% zero-rule baseline.",
+  "threshold_strategy": "accuracy",
+  "accuracy_at_50": 0.8429459333021453,
+  "f1_optimal_threshold": 0.24144281446933746,
+  "f1_at_optimal_threshold": 0.530496028772666,
+  "recall_at_optimal_threshold": 0.6036834924965894,
+  "calibrated": false,
+  "calibration_method": "none",
+  "calibration_validation_brier": {
+    "raw": 0.12054549157619476,
+    "sigmoid": 0.12185337513783649
+  },
+  "tuned_selected": true,
+  "best_cv_parameters": {
+    "classifier__max_depth": 3,
+    "classifier__reg_lambda": 5.0
+  },
+  "best_cv_average_precision": 0.5540678884372352,
+  "raw_features": [
+    "monthly_income",
+    "employment_type",
+    "credit_limit",
+    "credit_utilization",
+    "current_outstanding",
+    "debt_to_income",
+    "num_active_loans",
+    "credit_inquiries_6m",
+    "missed_payment_count_12m",
+    "cash_advance_6m",
+    "avg_monthly_spend",
+    "num_credit_cards",
+    "transactions_6m",
+    "delay_m1",
+    "delay_m2",
+    "delay_m3",
+    "delay_m4",
+    "delay_m5",
+    "delay_m6",
+    "bill_amt_m1",
+    "bill_amt_m2",
+    "bill_amt_m3",
+    "bill_amt_m4",
+    "bill_amt_m5",
+    "bill_amt_m6",
+    "payment_amt_m1",
+    "payment_amt_m2",
+    "payment_amt_m3",
+    "payment_amt_m4",
+    "payment_amt_m5",
+    "payment_amt_m6"
+  ],
+  "train": {
+    "accuracy": 0.8381954887218045,
+    "precision": 0.7234082397003745,
+    "recall": 0.282300496930722,
+    "f1": 0.40611858704793946,
+    "roc_auc": 0.8062957136763236,
+    "average_precision": 0.5707809629639292,
+    "brier_score": 0.11924281716346741,
+    "confusion_matrix": [
+      [
+        54664,
+        1477
+      ],
+      [
+        9821,
+        3863
+      ]
+    ],
+    "rows": 69825,
+    "default_rate": 0.19597565341926243,
+    "threshold": 0.5900000000000001
+  },
+  "validation": {
+    "accuracy": 0.8379895735864189,
+    "precision": 0.7095709570957096,
+    "recall": 0.2933151432469304,
+    "f1": 0.41505791505791506,
+    "roc_auc": 0.8033397633701104,
+    "average_precision": 0.5557948416783044,
+    "brier_score": 0.12054549157619476,
+    "confusion_matrix": [
+      [
+        11678,
+        352
+      ],
+      [
+        2072,
+        860
+      ]
+    ],
+    "rows": 14962,
+    "default_rate": 0.1959631065365593,
+    "threshold": 0.5900000000000001
+  },
+  "test": {
+    "accuracy": 0.8405399986633696,
+    "precision": 0.7420212765957447,
+    "recall": 0.2854706684856753,
+    "f1": 0.4123152709359606,
+    "roc_auc": 0.7942838209114857,
+    "average_precision": 0.5670176482127579,
+    "brier_score": 0.1198146641254425,
+    "confusion_matrix": [
+      [
+        11740,
+        291
+      ],
+      [
+        2095,
+        837
+      ]
+    ],
+    "rows": 14963,
+    "default_rate": 0.19595001002472767,
+    "threshold": 0.5900000000000001
+  },
+  "test_calibration": {
+    "predicted": [
+      0.04272747741428589,
+      0.05159067589152146,
+      0.05690697765844391,
+      0.06894431521936772,
+      0.12191231712529718,
+      0.14649184728489523,
+      0.1639110879165763,
+      0.2454812489449978,
+      0.3688827681748625,
+      0.6584430664240238
+    ],
+    "observed": [
+      0.053440213760855046,
+      0.045454545454545456,
+      0.047459893048128345,
+      0.06483957219251336,
+      0.14428857715430862,
+      0.16243315508021391,
+      0.15508021390374332,
+      0.2479946524064171,
+      0.3482620320855615,
+      0.6900467601870407
+    ]
+  },
+  "validation_thresholds": [
+    {
+      "threshold": 0.05,
+      "accuracy": 0.299224702579869,
+      "precision": 0.2156892268312881,
+      "recall": 0.9771487039563438,
+      "f1": 0.35337650323774283
+    },
+    {
+      "threshold": 0.1,
+      "accuracy": 0.5546718353161342,
+      "precision": 0.2929752524692043,
+      "recall": 0.9004092769440655,
+      "f1": 0.44209997488068326
+    },
+    {
+      "threshold": 0.15,
+      "accuracy": 0.6749766074054271,
+      "precision": 0.3525729118949458,
+      "recall": 0.7875170532060027,
+      "f1": 0.4870794220018985
+    },
+    {
+      "threshold": 0.2,
+      "accuracy": 0.7823151985028739,
+      "precision": 0.4606251514417252,
+      "recall": 0.6483628922237381,
+      "f1": 0.538603201586627
+    },
+    {
+      "threshold": 0.25,
+      "accuracy": 0.7926747760994519,
+      "precision": 0.47777196652719667,
+      "recall": 0.6231241473396999,
+      "f1": 0.5408525754884547
+    },
+    {
+      "threshold": 0.3,
+      "accuracy": 0.801764469990643,
+      "precision": 0.495061011040093,
+      "recall": 0.5811732605729877,
+      "f1": 0.5346721054283025
+    },
+    {
+      "threshold": 0.35,
+      "accuracy": 0.818673974067638,
+      "precision": 0.5420023014959724,
+      "recall": 0.4819236016371078,
+      "f1": 0.5102003971836071
+    },
+    {
+      "threshold": 0.4,
+      "accuracy": 0.8313728111215078,
+      "precision": 0.6139275766016713,
+      "recall": 0.3758526603001364,
+      "f1": 0.4662576687116564
+    },
+    {
+      "threshold": 0.45,
+      "accuracy": 0.836719689881032,
+      "precision": 0.6584575502268308,
+      "recall": 0.34652114597544337,
+      "f1": 0.45407821229050277
+    },
+    {
+      "threshold": 0.5,
+      "accuracy": 0.8377222296484427,
+      "precision": 0.6828737300435413,
+      "recall": 0.32094133697135063,
+      "f1": 0.43665893271461714
+    },
+    {
+      "threshold": 0.55,
+      "accuracy": 0.8375885576794546,
+      "precision": 0.6957878315132605,
+      "recall": 0.3042291950886767,
+      "f1": 0.42335073564309444
+    },
+    {
+      "threshold": 0.6,
+      "accuracy": 0.8369201978345141,
+      "precision": 0.71280276816609,
+      "recall": 0.2810368349249659,
+      "f1": 0.40313111545988256
+    },
+    {
+      "threshold": 0.65,
+      "accuracy": 0.8312391391525197,
+      "precision": 0.7791495198902606,
+      "recall": 0.1937244201909959,
+      "f1": 0.31029773285987433
+    },
+    {
+      "threshold": 0.7,
+      "accuracy": 0.8230851490442455,
+      "precision": 0.8352941176470589,
+      "recall": 0.12107776261937245,
+      "f1": 0.2114983616324099
+    },
+    {
+      "threshold": 0.75,
+      "accuracy": 0.8203448736799893,
+      "precision": 0.8465909090909091,
+      "recall": 0.10163710777626193,
+      "f1": 0.1814859926918392
+    },
+    {
+      "threshold": 0.8,
+      "accuracy": 0.8176714343002273,
+      "precision": 0.8493150684931506,
+      "recall": 0.08458390177353342,
+      "f1": 0.15384615384615385
+    },
+    {
+      "threshold": 0.85,
+      "accuracy": 0.8113220157732923,
+      "precision": 0.8562091503267973,
+      "recall": 0.044679399727148704,
+      "f1": 0.08492706645056726
+    },
+    {
+      "threshold": 0.9,
+      "accuracy": 0.808381232455554,
+      "precision": 0.9113924050632911,
+      "recall": 0.02455661664392906,
+      "f1": 0.04782464297575556
+    },
+    {
+      "threshold": 0.95,
+      "accuracy": 0.8051062692153456,
+      "precision": 1.0,
+      "recall": 0.005457025920873124,
+      "f1": 0.010854816824966078
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "missed_payment_count_12m",
+      "importance": 0.3620522391671649,
+      "std": 0.0072674379000211885
+    },
+    {
+      "feature": "payment_amt_m5",
+      "importance": 0.007493561757932032,
+      "std": 0.0028991673608501894
+    },
+    {
+      "feature": "payment_amt_m4",
+      "importance": 0.007239758898835946,
+      "std": 0.0021282746559758963
+    },
+    {
+      "feature": "bill_amt_m1",
+      "importance": 0.007043321371861633,
+      "std": 0.0012669365383756234
+    },
+    {
+      "feature": "monthly_income",
+      "importance": 0.006524447304517534,
+      "std": 0.0014779437075894773
+    },
+    {
+      "feature": "payment_amt_m2",
+      "importance": 0.006301242844914201,
+      "std": 0.0008998444642510468
+    },
+    {
+      "feature": "delay_m1",
+      "importance": 0.00606565335351863,
+      "std": 0.0035853098992143107
+    },
+    {
+      "feature": "payment_amt_m3",
+      "importance": 0.005944912832117777,
+      "std": 0.0012451051651561204
+    },
+    {
+      "feature": "payment_amt_m1",
+      "importance": 0.005771079224692333,
+      "std": 0.0022053707847070176
+    },
+    {
+      "feature": "payment_amt_m6",
+      "importance": 0.005694471693691638,
+      "std": 0.002759712094421401
+    },
+    {
+      "feature": "credit_utilization",
+      "importance": 0.005224439170857154,
+      "std": 0.003098392139144541
+    },
+    {
+      "feature": "bill_amt_m2",
+      "importance": 0.00493257505039022,
+      "std": 0.0012081467439738515
+    },
+    {
+      "feature": "bill_amt_m3",
+      "importance": 0.003993788992506286,
+      "std": 0.0014970447468645866
+    },
+    {
+      "feature": "bill_amt_m4",
+      "importance": 0.0038519703612074794,
+      "std": 0.001566024260605004
+    },
+    {
+      "feature": "bill_amt_m5",
+      "importance": 0.003304063347081332,
+      "std": 0.001535357206397624
+    },
+    {
+      "feature": "bill_amt_m6",
+      "importance": 0.0029992358891565594,
+      "std": 0.002278484781686788
+    },
+    {
+      "feature": "transactions_6m",
+      "importance": 0.001510974207223903,
+      "std": 0.000538251352595777
+    },
+    {
+      "feature": "credit_inquiries_6m",
+      "importance": 0.001494467297424773,
+      "std": 0.00263695692300506
+    },
+    {
+      "feature": "delay_m6",
+      "importance": 0.000424657148773111,
+      "std": 0.00043848020999900233
+    },
+    {
+      "feature": "delay_m3",
+      "importance": 0.0003309334623073479,
+      "std": 0.0005192824211792896
+    },
+    {
+      "feature": "delay_m2",
+      "importance": 0.00030727910238326217,
+      "std": 0.00012893690939630564
+    },
+    {
+      "feature": "delay_m4",
+      "importance": -0.00022409979864530528,
+      "std": 0.00039274173882950013
+    },
+    {
+      "feature": "delay_m5",
+      "importance": -0.00022501102813878848,
+      "std": 0.0002012467198221453
+    },
+    {
+      "feature": "credit_limit",
+      "importance": -0.00024458019169739666,
+      "std": 0.0005916767493501252
+    },
+    {
+      "feature": "current_outstanding",
+      "importance": -0.0002939839034372227,
+      "std": 0.0010670050121687033
+    },
+    {
+      "feature": "num_active_loans",
+      "importance": -0.0003893537171945516,
+      "std": 0.0004375324926959203
+    },
+    {
+      "feature": "cash_advance_6m",
+      "importance": -0.0004088063116665541,
+      "std": 0.0014371480852467813
+    },
+    {
+      "feature": "debt_to_income",
+      "importance": -0.0005681406666205868,
+      "std": 0.0017974299184338198
+    },
+    {
+      "feature": "employment_type",
+      "importance": -0.0005771254458187824,
+      "std": 0.0001994060163068209
+    },
+    {
+      "feature": "num_credit_cards",
+      "importance": -0.0006541544072599548,
+      "std": 0.000521170676615061
+    },
+    {
+      "feature": "avg_monthly_spend",
+      "importance": -0.00079273654544747,
+      "std": 0.0014233118507356749
+    }
+  ],
+  "reference_probability_counts": [
+    5951,
+    4884,
+    685,
+    1647,
+    417,
+    222,
+    731,
+    133,
+    213,
+    79
+  ],
+  "reference_ranges": {
+    "monthly_income": {
+      "min": 9000.0,
+      "max": 2810174.4000000004
+    },
+    "credit_limit": {
+      "min": 11138.61,
+      "max": 1500000.0
+    },
+    "credit_utilization": {
+      "min": 0.01,
+      "max": 3.957365912810691
+    },
+    "current_outstanding": {
+      "min": 174.99,
+      "max": 993590.63
+    },
+    "debt_to_income": {
+      "min": 0.01,
+      "max": 0.6232
+    },
+    "num_active_loans": {
+      "min": 0.0,
+      "max": 8.0
+    },
+    "credit_inquiries_6m": {
+      "min": 0.0,
+      "max": 9.0
+    },
+    "missed_payment_count_12m": {
+      "min": 0.0,
+      "max": 8.0
+    },
+    "cash_advance_6m": {
+      "min": 2.93,
+      "max": 160776.74
+    },
+    "avg_monthly_spend": {
+      "min": 1238.37,
+      "max": 450000.0
+    },
+    "num_credit_cards": {
+      "min": 1.0,
+      "max": 10.0
+    },
+    "transactions_6m": {
+      "min": 14.0,
+      "max": 67.0
+    },
+    "delay_m1": {
+      "min": 0.0,
+      "max": 4.0
+    },
+    "delay_m2": {
+      "min": 0.0,
+      "max": 4.0
+    },
+    "delay_m3": {
+      "min": 0.0,
+      "max": 4.0
+    },
+    "delay_m4": {
+      "min": 0.0,
+      "max": 4.0
+    },
+    "delay_m5": {
+      "min": 0.0,
+      "max": 4.0
+    },
+    "delay_m6": {
+      "min": 0.0,
+      "max": 4.0
+    },
+    "bill_amt_m1": {
+      "min": 0.0,
+      "max": 983018.61
+    },
+    "bill_amt_m2": {
+      "min": 0.0,
+      "max": 1167611.37
+    },
+    "bill_amt_m3": {
+      "min": 0.0,
+      "max": 1169314.49
+    },
+    "bill_amt_m4": {
+      "min": 0.0,
+      "max": 990974.28
+    },
+    "bill_amt_m5": {
+      "min": 0.0,
+      "max": 1150905.22
+    },
+    "bill_amt_m6": {
+      "min": 0.0,
+      "max": 1153138.34
+    },
+    "payment_amt_m1": {
+      "min": 9.87,
+      "max": 747705.39
+    },
+    "payment_amt_m2": {
+      "min": 11.23,
+      "max": 1038511.78
+    },
+    "payment_amt_m3": {
+      "min": 10.45,
+      "max": 1015506.35
+    },
+    "payment_amt_m4": {
+      "min": 8.91,
+      "max": 830375.82
+    },
+    "payment_amt_m5": {
+      "min": 7.98,
+      "max": 964597.64
+    },
+    "payment_amt_m6": {
+      "min": 12.44,
+      "max": 918106.92
+    }
+  },
+  "data_sha256": {
+    "train": "3b3fbd57974efa5a296559514b1864a3e3f670e807bdda53740d9df0a2199da3",
+    "validation": "0421febc79640f2648b43226fbdcd325e74627629a4141bd49b771352865bc77",
+    "test": "cbe8dad28c773a57ebf3f3f672f164d1b09fb234954f551d45cbc0dde9593cab"
+  },
+  "versions": {
+    "python": "3.11.8",
+    "sklearn": "1.9.1",
+    "xgboost": "3.2.0",
+    "lightgbm": "4.7.0",
+    "pandas": "3.1.1",
+    "numpy": "2.4.6"
+  },
+  "limitations": [
+    "Synthetic LLM-generated labels do not establish performance on real borrowers.",
+    "In this synthetic dataset, missed_payment_count_12m alone accounts for most of the predictive signal (single-feature ROC-AUC ~0.784 vs full model ~0.795).",
+    "Uses the existing notebook partitions. Earlier whole-dataset EDA informed feature sets; this is not a pristine external holdout.",
+    "No fairness, temporal generalization or business-cost validation has been established.",
+    "Permutation importance measures model dependence, not causal effects."
+  ],
+  "artifact_sha256": "c793525741aafe862749b822e10dd56527b56357961bed7574af2d3cb9e78eed"
+}

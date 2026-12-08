@@ -10,7 +10,12 @@ From the project folder, run:
 powershell -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
-Open http://localhost:8501. The launcher uses Python 3.11 (`.venv`) and verifies the pinned runtime dependencies. The trained application model is supplied, so the first launch does not need to retrain.
+Open http://localhost:8501. The launcher uses Python 3.11 (`.venv`) and verifies the pinned runtime dependencies (including `lightgbm`). The trained application model (`models/creditguard_model.joblib`) is tracked in Git and supplied on clone, so the first launch does not need to retrain.
+
+Required files for running the application on a fresh clone:
+
+- `app/app.py`, `src/`, `models/creditguard_model.joblib`, `examples/sample_customers.csv`, `requirements-runtime.txt`, and `run.ps1` (plus `.streamlit/config.toml`).
+- Large datasets (`data/**/*.csv`), experiment checkpoints, and local SQLite logs (`reports/prediction_events.sqlite3*`) are excluded from Git via `.gitignore`.
 
 Manual setup:
 
@@ -50,20 +55,20 @@ The process:
 1. Validate required fields, binary labels, unique customer IDs and partition separation.
 2. Recompute notebook 05 features directly from raw inputs. Target, customer identifiers and caller-supplied derived columns are excluded from model inputs.
 3. Compare logistic regression, decision tree, random forest, XGBoost and LightGBM (when installed), each using feature sets A and B. Random forests use 200 trees; the original notebook used 300.
-4. Choose the baseline by validation average precision (AP), then tune that family with three-fold cross-validation inside the training partition. All learned preprocessing fits inside each fold. Keep the tuned version only if validation AP improves or ties.
+4. Choose the top 3 baseline candidates by validation average precision (AP), tune each of them with three-fold stratified cross-validation inside the training partition (all learned preprocessing fits inside each fold), and select the final champion by validation AP.
 5. Compare training-fold sigmoid calibration against the uncalibrated model using validation Brier score. Select the review threshold by maximum validation accuracy (with `--threshold-strategy f1` available for F1 optimization).
-6. Evaluate on the test partition after selection. Calculate global raw-feature permutation importance using validation data.
+6. Evaluate on the test partition after selection. Calculate global raw-feature permutation importance (`n_repeats=5`) using validation data.
 7. Save an immutable run folder with the model, metrics, dataset SHA-256 hashes, package versions, CV results and comparison table. Atomically promote the complete serialized model for new app sessions.
 
 Read `reports/MODEL_CARD.md` for measured results and limitations. Run folders are under `reports/runs/`; `models/creditguard_model.joblib` is the current application artifact. Existing notebook models are preserved and are not loaded by the app. Only load joblib files from trusted sources.
 
-The earlier notebooks used whole-dataset EDA when developing features. Although this training command keeps optimization and threshold selection separate from test evaluation, the existing test partition is not a pristine external holdout. Synthetic-data scores do not establish performance on real borrowers. A future real-data study needs a new, untouched temporal/external test set, cost-based policy evaluation and fairness assessment.
+The earlier notebooks used whole-dataset EDA when developing features. Although this training command keeps optimization and threshold selection separate from test evaluation, the existing test partition is not a pristine external holdout. The dataset is entirely LLM-generated synthetic data (where `missed_payment_count_12m` alone accounts for most of the predictive signal, ~0.784 single-feature ROC-AUC vs ~0.795 full model), and synthetic-data scores do not establish performance on real borrowers. A future real-data study needs a new, untouched temporal/external test set, cost-based policy evaluation and fairness assessment.
 
 ## Input contract
 
 The model accepts 31 raw fields, listed in `src/preprocessing.py` and the example CSV. Feature set A uses 15 selected features; B uses 25. These include aggregates computed from six months of history.
 
-- Ratios use decimals: `0.45` means 45% utilization. Utilization above 100% is allowed because it occurs in the source data.
+- Ratios use decimals: `0.45` means 45% utilization. Utilization above 100% is allowed in batch CSV scoring (observed training range `0.01` to `3.96`; values outside training bounds are flagged in `outside_training_range`), while the individual assessment UI applies a 200% (`2.0`) guardrail cap on auto-calculated utilization.
 - Monetary fields must use the same unit as training. The source dataset does not document its currency, so the UI does not invent a currency label.
 - `delay_m1` is the most recent month, following the existing notebook convention; zero means no delay. This app uses the existing synthetic schema, not the original PDF's `PAY_0` / `-1` encoding.
 - All required headers must be present. Explicit blank cells are imputed using training statistics. Invalid numbers, infinity, negative amounts/counts, fractional counts and unknown employment types are rejected.

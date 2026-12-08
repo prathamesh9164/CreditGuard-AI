@@ -97,7 +97,7 @@ def run(data_dir, output_dir, threshold_strategy="accuracy"):
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run_dir = output_dir / "reports" / "runs" / run_id
     run_dir.mkdir(parents=True)
-    leaderboard, best = [], None
+    leaderboard, candidates_by_key = [], {}
     for family, features, model in candidates():
         print(f"Training {family} / {features}...", flush=True)
         started = time.perf_counter()
@@ -109,20 +109,40 @@ def run(data_dir, output_dir, threshold_strategy="accuracy"):
             "train_average_precision": train_metrics["average_precision"],
             "ap_gap": train_metrics["average_precision"] - metrics["average_precision"],
             "fit_seconds": time.perf_counter() - started})
-        if best is None or metrics["average_precision"] > best[0]:
-            best = (metrics["average_precision"], family, features, model)
-    _, family, features, champion = best
-    print(f"Tuning {family} / {features} with 3-fold training-only CV...", flush=True)
-    search = GridSearchCV(clone(champion), tuning_grid(family), scoring="average_precision",
-        cv=StratifiedKFold(3, shuffle=True, random_state=42), n_jobs=1, refit=True)
-    search.fit(x_train, y_train)
-    tuned_ap = evaluate(y_val, search.predict_proba(x_val)[:, 1])["average_precision"]
-    tuned_selected = tuned_ap >= best[0]
-    if tuned_selected:
-        champion = search.best_estimator_
-    pd.DataFrame(search.cv_results_).to_csv(run_dir / "cross_validation.csv", index=False)
-    pd.DataFrame(leaderboard).sort_values("average_precision", ascending=False).to_csv(
-        run_dir / "model_comparison.csv", index=False)
+        candidates_by_key[(family, features)] = (metrics["average_precision"], model)
+    leaderboard_df = pd.DataFrame(leaderboard).sort_values("average_precision", ascending=False).reset_index(drop=True)
+    leaderboard_df.to_csv(run_dir / "model_comparison.csv", index=False)
+
+    top_keys = list(zip(leaderboard_df["model"], leaderboard_df["feature_set"]))[:3]
+    best_key = top_keys[0]
+    best_untuned_ap, champion = candidates_by_key[best_key]
+    family, features = best_key
+    best_val_ap = best_untuned_ap
+    tuned_selected = False
+    best_cv_params, best_cv_score = {}, float(best_untuned_ap)
+    cv_frames = []
+
+    for cand_family, cand_features in top_keys:
+        untuned_ap, cand_model = candidates_by_key[(cand_family, cand_features)]
+        print(f"Tuning {cand_family} / {cand_features} with 3-fold training-only CV...", flush=True)
+        search = GridSearchCV(clone(cand_model), tuning_grid(cand_family), scoring="average_precision",
+            cv=StratifiedKFold(3, shuffle=True, random_state=42), n_jobs=1, refit=True)
+        search.fit(x_train, y_train)
+        cv_df = pd.DataFrame(search.cv_results_)
+        cv_df.insert(0, "feature_set", cand_features)
+        cv_df.insert(0, "model", cand_family)
+        tuned_val_ap = evaluate(y_val, search.predict_proba(x_val)[:, 1])["average_precision"]
+        cv_df["validation_average_precision"] = tuned_val_ap
+        cv_frames.append(cv_df)
+        if tuned_val_ap >= best_val_ap:
+            best_val_ap = tuned_val_ap
+            family, features = cand_family, cand_features
+            champion = search.best_estimator_
+            tuned_selected = True
+            best_cv_params = search.best_params_
+            best_cv_score = float(search.best_score_)
+
+    pd.concat(cv_frames, ignore_index=True).to_csv(run_dir / "cross_validation.csv", index=False)
 
     print("Fitting sigmoid calibration using training folds...", flush=True)
     calibrated = CalibratedClassifierCV(clone(champion), method="sigmoid",
@@ -148,7 +168,7 @@ def run(data_dir, output_dir, threshold_strategy="accuracy"):
         for t in np.arange(0.05, 1., 0.05)]
     print("Calculating validation permutation importance...", flush=True)
     importance_sample = x_val.sample(n=min(1500, len(x_val)), random_state=42)
-    importance = permutation_importance(final, importance_sample, y_val.loc[importance_sample.index], n_repeats=2,
+    importance = permutation_importance(final, importance_sample, y_val.loc[importance_sample.index], n_repeats=5,
         random_state=42, scoring="average_precision", n_jobs=1)
     importance_rows = sorted([{"feature": f, "importance": float(m), "std": float(s)}
         for f, m, s in zip(RAW_FEATURES, importance.importances_mean, importance.importances_std)],
@@ -173,8 +193,8 @@ def run(data_dir, output_dir, threshold_strategy="accuracy"):
         "calibrated": use_calibration, "calibration_method": "sigmoid (3 training folds)" if use_calibration else "none",
         "calibration_validation_brier": {"raw": evaluate(y_val, raw_val)["brier_score"],
                                           "sigmoid": evaluate(y_val, cal_val)["brier_score"]},
-        "tuned_selected": tuned_selected, "best_cv_parameters": search.best_params_,
-        "best_cv_average_precision": float(search.best_score_), "raw_features": RAW_FEATURES,
+        "tuned_selected": tuned_selected, "best_cv_parameters": best_cv_params,
+        "best_cv_average_precision": best_cv_score, "raw_features": RAW_FEATURES,
         "train": train, "validation": validation, "test": test,
         "test_calibration": {"predicted": predicted.tolist(), "observed": observed.tolist()},
         "validation_thresholds": thresholds, "feature_importance": importance_rows,
@@ -190,7 +210,8 @@ def run(data_dir, output_dir, threshold_strategy="accuracy"):
             ("pandas", pd.__version__),
             ("numpy", np.__version__)
         ] if v is not None},
-        "limitations": ["Synthetic labels do not establish performance on real borrowers.",
+        "limitations": ["Synthetic LLM-generated labels do not establish performance on real borrowers.",
+            "In this synthetic dataset, missed_payment_count_12m alone accounts for most of the predictive signal (single-feature ROC-AUC ~0.784 vs full model ~0.795).",
             "Uses the existing notebook partitions. Earlier whole-dataset EDA informed feature sets; this is not a pristine external holdout.",
             "No fairness, temporal generalization or business-cost validation has been established.",
             "Permutation importance measures model dependence, not causal effects."]

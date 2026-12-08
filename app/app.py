@@ -256,8 +256,12 @@ elif page == "Assess customer":
             emp_idx = EMPLOYMENT_TYPES.index(p["employment"]) if p["employment"] in EMPLOYMENT_TYPES else 0
             employment = st.selectbox("Employment Type", EMPLOYMENT_TYPES, index=emp_idx)
         
-        calc_util = min(outstanding / max(limit, 1.0), 2.0)
-        st.caption(f"Calculated Credit Utilization: **{calc_util:.1%}** (Auto-computed from Outstanding / Limit)")
+        raw_util = outstanding / max(limit, 1.0)
+        calc_util = min(raw_util, 2.0)
+        if raw_util > 2.0:
+            st.caption(f"Calculated Credit Utilization: **{calc_util:.1%}** (Capped at 200% UI guardrail; raw ratio {raw_util:.1%})")
+        else:
+            st.caption(f"Calculated Credit Utilization: **{calc_util:.1%}** (Auto-computed from Outstanding / Limit)")
 
         st.subheader("Repayment & Delinquency Status")
         c3, c4 = st.columns(2)
@@ -296,8 +300,8 @@ elif page == "Assess customer":
             override_history = st.checkbox("Manually override 6-month table values", value=False)
             
             cov_multiplier = 1.0 if "100%" in coverage_type else (0.70 if "70%" in coverage_type else 0.15)
-            default_delay = 0.0 if "Current" in delay_status else (1.0 if "Minor" in delay_status else 2.0)
-            delays_arr = [default_delay, max(0.0, default_delay - 0.5), 0.0, 0.0, 0.0, 0.0] if default_delay > 0 else [0.0]*6
+            default_delay = 0 if "Current" in delay_status else (1 if "Minor" in delay_status else 2)
+            delays_arr = [default_delay, max(0, default_delay - 1), 0, 0, 0, 0] if default_delay > 0 else [0] * 6
 
             auto_history = pd.DataFrame({
                 "Month": [f"Month {i}" for i in range(1, 7)],
@@ -311,15 +315,19 @@ elif page == "Assess customer":
                 disabled=["Month"],
                 use_container_width=True,
                 key="history_editor",
-                column_config={col: st.column_config.NumberColumn(min_value=0.0) for col in auto_history.columns if col != "Month"}
+                column_config={
+                    "Bill Amount": st.column_config.NumberColumn(min_value=0.0),
+                    "Payment Amount": st.column_config.NumberColumn(min_value=0.0),
+                    "Delay (Months)": st.column_config.NumberColumn(min_value=0, step=1, format="%d")
+                }
             )
 
         submitted = st.form_submit_button("Calculate Risk Assessment", type="primary")
 
     if submitted:
         cov_multiplier = 1.0 if "100%" in coverage_type else (0.70 if "70%" in coverage_type else 0.15)
-        default_delay = 0.0 if "Current" in delay_status else (1.0 if "Minor" in delay_status else 2.0)
-        delays_arr = [default_delay, max(0.0, default_delay - 0.5), 0.0, 0.0, 0.0, 0.0] if default_delay > 0 else [0.0]*6
+        default_delay = 0 if "Current" in delay_status else (1 if "Minor" in delay_status else 2)
+        delays_arr = [default_delay, max(0, default_delay - 1), 0, 0, 0, 0] if default_delay > 0 else [0] * 6
         
         customer_record = dict(
             monthly_income=income, employment_type=employment, credit_limit=limit,

@@ -6,7 +6,7 @@ if (-not (Test-Path -LiteralPath $runtimePython)) {
     py -3.11 -m venv .venv
     if ($LASTEXITCODE -ne 0) { throw 'Python 3.11 is required. Install it and run this script again.' }
 }
-& $runtimePython -c "import streamlit, sklearn, xgboost, pandas, plotly" 2>$null
+& $runtimePython -c "import streamlit, sklearn, xgboost, lightgbm, pandas, plotly" 2>$null
 if ($LASTEXITCODE -ne 0) {
     & $runtimePython -m pip install -r requirements-runtime.txt
     if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed. Run this script again to retry.' }

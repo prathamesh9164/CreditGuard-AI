@@ -41,7 +41,7 @@ def test_history_aggregation_and_safe_zero_ratios(customers):
 
 
 @pytest.mark.parametrize("column,value", [("monthly_income", -1), ("delay_m1", 1.5),
-    ("credit_limit", np.inf), ("employment_type", "unknown"), ("debt_to_income", "broken")])
+    ("delay_m2", 0.5), ("credit_limit", np.inf), ("employment_type", "unknown"), ("debt_to_income", "broken")])
 def test_invalid_inputs_rejected(customers, column, value):
     customers[column] = customers[column].astype(object)
     customers.loc[0, column] = value
