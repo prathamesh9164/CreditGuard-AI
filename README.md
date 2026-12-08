@@ -10,37 +10,37 @@ From the project folder, run:
 powershell -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
-Open http://localhost:8501. The launcher uses Python 3.13, creates `.venv-app`, and installs the pinned runtime dependencies. It preserves the old `.venv`, whose base Python 3.11 installation is missing on this machine. The trained application model is supplied, so the first launch does not need to retrain.
+Open http://localhost:8501. The launcher uses Python 3.11 (`.venv`) and verifies the pinned runtime dependencies. The trained application model is supplied, so the first launch does not need to retrain.
 
 Manual setup:
 
 ```powershell
-py -3.13 -m venv .venv-app
-.\.venv-app\Scripts\python.exe -m pip install -r requirements-runtime.txt
-.\.venv-app\Scripts\python.exe -m streamlit run app/app.py
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-runtime.txt
+.\.venv\Scripts\python.exe -m streamlit run app/app.py
 ```
 
-Keep the project root as the working directory. `requirements.txt` remains the original notebook dependency list; `requirements-runtime.txt` is the tested application environment. Notebook visualization and SHAP packages are not needed to run this app.
+Keep the project root as the working directory. `requirements.txt` contains the full notebook dependency list; `requirements-runtime.txt` is the pinned application runtime environment. Notebook visualization and SHAP packages are not needed to run this app.
 
 ## Use the project
 
 - **Overview:** test performance, dataset summary and global permutation importance.
-- **Assess customer:** enter a financial profile and six months of billing, payment and delay history; download the result.
+- **Assess customer:** choose a quick-load applicant profile preset or enter 6 core financial and delinquency fields (with auto-calculated credit utilization and an optional expandable 6-month breakdown); download the result.
 - **Batch scoring:** upload UTF-8 CSV, view per-row estimates and download scored results. Use `examples/sample_customers.csv` as the template. The app accepts up to 10 MB and 10,000 rows per upload.
-- **Model evidence:** confusion matrix, calibration chart, baseline comparisons, threshold trade-offs, provenance and local operational events.
+- **Model evidence:** confusion matrix, calibration chart, threshold trade-offs and model specifications.
 
 Batch command:
 
 ```powershell
-.\.venv-app\Scripts\python.exe -m src.predict examples/sample_customers.csv --output reports/sample_predictions.csv
+.\.venv\Scripts\python.exe -m src.predict examples/sample_customers.csv --output reports/sample_predictions.csv
 ```
 
-The CLI accepts `--threshold 0.3` and `--model path/to/creditguard_model.joblib`. The default threshold is selected by maximum validation F1. A review flag is a classification for demonstration, not a credit approval or rejection.
+The CLI accepts `--threshold 0.3` and `--model path/to/creditguard_model.joblib`. The default threshold (`0.48`) is selected by maximum validation accuracy. A review flag is a classification for demonstration, not a credit approval or rejection.
 
 ## Train and reproduce
 
 ```powershell
-.\.venv-app\Scripts\python.exe -m src.train
+.\.venv\Scripts\python.exe -m src.train
 ```
 
 Training reads the existing `data/processed/splits/{train,validation,test}_raw.csv` files. To read splits from another folder, supply `--data-dir PATH`. The source dataset has 100,000 rows before duplicate removal and 99,750 afterward. The existing partitions contain 69,825 training, 14,962 validation and 14,963 test customers.
@@ -49,9 +49,9 @@ The process:
 
 1. Validate required fields, binary labels, unique customer IDs and partition separation.
 2. Recompute notebook 05 features directly from raw inputs. Target, customer identifiers and caller-supplied derived columns are excluded from model inputs.
-3. Compare logistic regression, decision tree, random forest and XGBoost, each using feature sets A and B. Random forests use 200 trees; the original notebook used 300.
+3. Compare logistic regression, decision tree, random forest, XGBoost and LightGBM (when installed), each using feature sets A and B. Random forests use 200 trees; the original notebook used 300.
 4. Choose the baseline by validation average precision (AP), then tune that family with three-fold cross-validation inside the training partition. All learned preprocessing fits inside each fold. Keep the tuned version only if validation AP improves or ties.
-5. Compare training-fold sigmoid calibration against the uncalibrated model using validation Brier score. Select the review threshold by validation F1.
+5. Compare training-fold sigmoid calibration against the uncalibrated model using validation Brier score. Select the review threshold by maximum validation accuracy (with `--threshold-strategy f1` available for F1 optimization).
 6. Evaluate on the test partition after selection. Calculate global raw-feature permutation importance using validation data.
 7. Save an immutable run folder with the model, metrics, dataset SHA-256 hashes, package versions, CV results and comparison table. Atomically promote the complete serialized model for new app sessions.
 
@@ -79,8 +79,8 @@ Scoring events are stored in `reports/prediction_events.sqlite3`. Only aggregate
 ## Tests
 
 ```powershell
-.\.venv-app\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv-app\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
 Tests cover feature calculations, missing-data handling, malformed inputs, partition overlap, inference without refitting, serialization, single/batch consistency, threshold selection, output escaping, aggregate logging and Streamlit page/assessment flows. App tests write a synthetic aggregate event to the local monitoring database.

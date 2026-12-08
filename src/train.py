@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import platform
+import sys
 import time
 
 import joblib
@@ -29,10 +30,16 @@ except ImportError:
     lightgbm = None
     HAS_LIGHTGBM = False
 
-from .evaluation import choose_threshold, evaluate
-from .preprocessing import RAW_FEATURES, TARGET, build_pipeline, validate_inputs
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+try:
+    from .evaluation import choose_threshold, evaluate
+    from .preprocessing import RAW_FEATURES, TARGET, build_pipeline, validate_inputs
+except (ImportError, ValueError):
+    from src.evaluation import choose_threshold, evaluate
+    from src.preprocessing import RAW_FEATURES, TARGET, build_pipeline, validate_inputs
 
 
 def read_splits(data_dir):

@@ -6,16 +6,23 @@ import io
 import json
 from pathlib import Path
 import sqlite3
+import sys
 import time
 
 import joblib
 import numpy as np
 import pandas as pd
 
-from .evaluation import probability_shift
-from .preprocessing import validate_inputs
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+try:
+    from .evaluation import probability_shift
+    from .preprocessing import validate_inputs
+except (ImportError, ValueError):
+    from src.evaluation import probability_shift
+    from src.preprocessing import validate_inputs
 
 
 def load_artifact(path=ROOT / "models" / "creditguard_model.joblib"):

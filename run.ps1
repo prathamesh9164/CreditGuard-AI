@@ -1,10 +1,10 @@
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
-$runtimePython = Join-Path $PSScriptRoot '.venv-app\Scripts\python.exe'
+$runtimePython = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $runtimePython)) {
-    Write-Host 'Creating the application environment with Python 3.13...'
-    py -3.13 -m venv .venv-app
-    if ($LASTEXITCODE -ne 0) { throw 'Python 3.13 is required. Install it and run this script again.' }
+    Write-Host 'Creating the application environment with Python 3.11...'
+    py -3.11 -m venv .venv
+    if ($LASTEXITCODE -ne 0) { throw 'Python 3.11 is required. Install it and run this script again.' }
 }
 & $runtimePython -c "import streamlit, sklearn, xgboost, pandas, plotly" 2>$null
 if ($LASTEXITCODE -ne 0) {

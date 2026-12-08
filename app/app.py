@@ -28,6 +28,13 @@ st.markdown("""<style>
     .stApp {background-color: #f8fafc;}
     [data-testid="stSidebar"] {background-color: #0f172a;}
     [data-testid="stSidebar"] * {color: #f1f5f9;}
+    [data-testid="stSidebar"] code {
+        background-color: #1e293b !important;
+        color: #38bdf8 !important;
+        border: 1px solid #334155 !important;
+        padding: 2px 6px !important;
+        border-radius: 4px !important;
+    }
     .block-container {padding-top: 2rem; max-width: 1350px;}
     h1, h2, h3 {color: #0f172a; font-weight: 700; letter-spacing: -0.02em;}
     [data-testid="stMetric"] {
@@ -106,11 +113,30 @@ with st.sidebar:
     st.write("")
     page = st.radio("Navigation", ["Overview", "Assess customer", "Batch scoring", "Model evidence"], label_visibility="collapsed")
     st.divider()
-    st.caption("System Status")
-    st.markdown("**Status:** `Production Active`")
-    st.markdown(f"**Model:** `{meta['model_name']}`")
-    st.markdown(f"**Optimal Cutoff:** `{threshold_default:.1%}`")
-    st.markdown(f"**Test Accuracy:** `{meta['test']['accuracy']:.1%}`")
+    st.caption("SYSTEM STATUS")
+    st.markdown(
+        f"""
+        <div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:12px 14px; font-size:0.85rem; line-height:2.0;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:#94a3b8;">Status</span>
+                <span style="background:#064e3b; color:#34d399; padding:2px 8px; border-radius:4px; font-weight:600; font-size:0.75rem;">Active</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:#94a3b8;">Model</span>
+                <span style="color:#f8fafc; font-weight:600;">{meta['model_name'].title()}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:#94a3b8;">Optimal Cutoff</span>
+                <span style="color:#f8fafc; font-weight:600;">{threshold_default:.1%}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:#94a3b8;">Test Accuracy</span>
+                <span style="color:#38bdf8; font-weight:600;">{meta['test']['accuracy']:.1%}</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
 
 def metric_cards(metrics):
@@ -178,59 +204,143 @@ if page == "Overview":
 # -------------------------------------------------------------
 elif page == "Assess customer":
     st.title("Individual Customer Risk Assessment")
-    st.markdown("Enter financial parameters and 6-month repayment history to generate an automated default risk assessment.")
+    st.markdown("Enter financial parameters to generate an automated default risk assessment.")
     
     threshold = threshold_control("single_threshold")
+
+    # Quick profile presets for 1-click evaluation
+    presets = {
+        "Custom": {
+            "income": 50000.0, "limit": 200000.0, "outstanding": 90000.0,
+            "employment": "Salaried", "debt": 0.20, "missed": 1,
+            "delay_status": "Current (No delays)", "coverage": "Partial Payment (~70%)",
+            "loans": 1, "cards": 2, "inquiries": 1, "cash": 5000.0, "spend": 25000.0, "tx": 40
+        },
+        "🟢 Prime / Low Risk Profile": {
+            "income": 85000.0, "limit": 250000.0, "outstanding": 30000.0,
+            "employment": "Salaried", "debt": 0.12, "missed": 0,
+            "delay_status": "Current (No delays)", "coverage": "Full Payment (100%)",
+            "loans": 0, "cards": 2, "inquiries": 0, "cash": 0.0, "spend": 18000.0, "tx": 45
+        },
+        "🟡 Near-Prime / Moderate Risk Profile": {
+            "income": 45000.0, "limit": 150000.0, "outstanding": 70000.0,
+            "employment": "Salaried", "debt": 0.35, "missed": 1,
+            "delay_status": "Minor Delinquency (1 month late)", "coverage": "Partial Payment (~70%)",
+            "loans": 2, "cards": 3, "inquiries": 2, "cash": 4000.0, "spend": 22000.0, "tx": 35
+        },
+        "🔴 Subprime / High Risk Profile": {
+            "income": 28000.0, "limit": 80000.0, "outstanding": 72000.0,
+            "employment": "Self-employed", "debt": 0.60, "missed": 3,
+            "delay_status": "Severe Delinquency (2+ months late)", "coverage": "Minimum Only (~15%)",
+            "loans": 3, "cards": 4, "inquiries": 4, "cash": 12000.0, "spend": 24000.0, "tx": 20
+        }
+    }
     
-    with st.form("customer_form"):
-        st.subheader("Financial Profile")
-        c1, c2, c3 = st.columns(3)
-        with c1:
-            income = st.number_input("Monthly Income", min_value=0.0, value=50000.0, step=1000.0)
-            limit = st.number_input("Credit Limit", min_value=0.0, value=200000.0, step=10000.0)
-            outstanding = st.number_input("Current Outstanding Balance", min_value=0.0, value=90000.0, step=1000.0)
-            employment = st.selectbox("Employment Type", EMPLOYMENT_TYPES)
-        with c2:
-            utilization = st.number_input("Credit Utilization Ratio", min_value=0.0, value=0.45, step=0.01)
-            debt = st.number_input("Debt-to-Income Ratio", min_value=0.0, value=0.20, step=0.01)
-            spend = st.number_input("Average Monthly Spend", min_value=0.0, value=25000.0, step=1000.0)
-            cash = st.number_input("Cash Advance (6 Months)", min_value=0.0, value=5000.0, step=500.0)
-        with c3:
-            loans = st.number_input("Active Loans Count", min_value=0, value=1)
-            cards = st.number_input("Total Credit Cards", min_value=0, value=2)
-            inquiries = st.number_input("Credit Inquiries (6 Months)", min_value=0, value=1)
-            missed = st.number_input("Missed Payments (Last 12 Months)", min_value=0, value=1)
-            transactions = st.number_input("Transactions (6 Months)", min_value=0, value=40)
-            
-        st.subheader("6-Month Repayment & Billing History")
-        initial_history = pd.DataFrame({
-            "Month": [f"Month {i}" for i in range(1, 7)],
-            "Bill Amount": [90000.0, 87000.0, 82000.0, 85000.0, 80000.0, 79000.0],
-            "Payment Amount": [65000.0, 62000.0, 64000.0, 62000.0, 60000.0, 59000.0],
-            "Delay (Months)": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-        })
-        history_editor = st.data_editor(
-            initial_history,
-            hide_index=True,
-            disabled=["Month"],
-            use_container_width=True,
-            key="history_editor",
-            column_config={col: st.column_config.NumberColumn(min_value=0.0) for col in initial_history.columns if col != "Month"}
+    col_pre, col_spacer = st.columns([1.5, 2])
+    with col_pre:
+        preset_choice = st.selectbox(
+            "Quick Load Applicant Profile",
+            list(presets.keys()),
+            help="Select a benchmark profile to pre-fill the form, or select Custom to adjust values."
         )
+    p = presets[preset_choice]
+
+    with st.form("customer_form"):
+        st.subheader("Core Financial Profile")
+        c1, c2 = st.columns(2)
+        with c1:
+            income = st.number_input("Monthly Income ($)", min_value=0.0, value=p["income"], step=1000.0)
+            limit = st.number_input("Credit Limit ($)", min_value=1000.0, value=p["limit"], step=5000.0)
+        with c2:
+            outstanding = st.number_input("Current Outstanding Balance ($)", min_value=0.0, value=p["outstanding"], step=1000.0)
+            emp_idx = EMPLOYMENT_TYPES.index(p["employment"]) if p["employment"] in EMPLOYMENT_TYPES else 0
+            employment = st.selectbox("Employment Type", EMPLOYMENT_TYPES, index=emp_idx)
         
+        calc_util = min(outstanding / max(limit, 1.0), 2.0)
+        st.caption(f"Calculated Credit Utilization: **{calc_util:.1%}** (Auto-computed from Outstanding / Limit)")
+
+        st.subheader("Repayment & Delinquency Status")
+        c3, c4 = st.columns(2)
+        with c3:
+            debt = st.number_input("Debt-to-Income (DTI) Ratio", min_value=0.0, max_value=2.0, value=p["debt"], step=0.02,
+                                   help="Total monthly debt payments divided by gross monthly income.")
+            missed = st.number_input("Missed Payments (Last 12 Months)", min_value=0, max_value=12, value=p["missed"],
+                                     help="Number of delinquent billing cycles over the past year.")
+        with c4:
+            status_options = [
+                "Current (No delays)",
+                "Minor Delinquency (1 month late)",
+                "Severe Delinquency (2+ months late)"
+            ]
+            status_idx = status_options.index(p["delay_status"]) if p["delay_status"] in status_options else 0
+            delay_status = st.selectbox("Recent Repayment Status", status_options, index=status_idx)
+            
+            cov_options = ["Full Payment (100%)", "Partial Payment (~70%)", "Minimum Only (~15%)"]
+            cov_idx = cov_options.index(p["coverage"]) if p["coverage"] in cov_options else 1
+            coverage_type = st.selectbox("Payment Behavior", cov_options, index=cov_idx)
+
+        # Advanced expander for optional fine-tuning
+        with st.expander("Advanced: Month-by-Month Breakdown & Additional Attributes", expanded=False):
+            st.caption("Optional: fine-tune secondary bureau metrics or override the 6-month billing table.")
+            ca1, ca2, ca3 = st.columns(3)
+            with ca1:
+                spend = st.number_input("Avg Monthly Spend ($)", min_value=0.0, value=p["spend"], step=1000.0)
+                cash = st.number_input("Cash Advance (6 Months) ($)", min_value=0.0, value=p["cash"], step=500.0)
+            with ca2:
+                loans = st.number_input("Active Loans Count", min_value=0, value=p["loans"])
+                cards = st.number_input("Total Credit Cards", min_value=0, value=p["cards"])
+            with ca3:
+                inquiries = st.number_input("Credit Inquiries (6 Months)", min_value=0, value=p["inquiries"])
+                transactions = st.number_input("Transactions (6 Months)", min_value=0, value=p["tx"])
+
+            override_history = st.checkbox("Manually override 6-month table values", value=False)
+            
+            cov_multiplier = 1.0 if "100%" in coverage_type else (0.70 if "70%" in coverage_type else 0.15)
+            default_delay = 0.0 if "Current" in delay_status else (1.0 if "Minor" in delay_status else 2.0)
+            delays_arr = [default_delay, max(0.0, default_delay - 0.5), 0.0, 0.0, 0.0, 0.0] if default_delay > 0 else [0.0]*6
+
+            auto_history = pd.DataFrame({
+                "Month": [f"Month {i}" for i in range(1, 7)],
+                "Bill Amount": [round(outstanding * f, 2) for f in [1.0, 0.98, 0.95, 0.94, 0.92, 0.90]],
+                "Payment Amount": [round(outstanding * f * cov_multiplier, 2) for f in [1.0, 0.98, 0.95, 0.94, 0.92, 0.90]],
+                "Delay (Months)": delays_arr
+            })
+            history_editor = st.data_editor(
+                auto_history,
+                hide_index=True,
+                disabled=["Month"],
+                use_container_width=True,
+                key="history_editor",
+                column_config={col: st.column_config.NumberColumn(min_value=0.0) for col in auto_history.columns if col != "Month"}
+            )
+
         submitted = st.form_submit_button("Calculate Risk Assessment", type="primary")
 
     if submitted:
+        cov_multiplier = 1.0 if "100%" in coverage_type else (0.70 if "70%" in coverage_type else 0.15)
+        default_delay = 0.0 if "Current" in delay_status else (1.0 if "Minor" in delay_status else 2.0)
+        delays_arr = [default_delay, max(0.0, default_delay - 0.5), 0.0, 0.0, 0.0, 0.0] if default_delay > 0 else [0.0]*6
+        
         customer_record = dict(
             monthly_income=income, employment_type=employment, credit_limit=limit,
-            credit_utilization=utilization, current_outstanding=outstanding, debt_to_income=debt,
+            credit_utilization=calc_util, current_outstanding=outstanding, debt_to_income=debt,
             num_active_loans=loans, credit_inquiries_6m=inquiries, missed_payment_count_12m=missed,
             cash_advance_6m=cash, avg_monthly_spend=spend, num_credit_cards=cards, transactions_6m=transactions
         )
-        for i in range(6):
-            customer_record[BILLS[i]] = history_editor.iloc[i]["Bill Amount"]
-            customer_record[PAYMENTS[i]] = history_editor.iloc[i]["Payment Amount"]
-            customer_record[DELAYS[i]] = history_editor.iloc[i]["Delay (Months)"]
+        
+        # Populate 6-month history: from editor if manually overridden, else auto-synthesized
+        if override_history:
+            for i in range(6):
+                customer_record[BILLS[i]] = history_editor.iloc[i]["Bill Amount"]
+                customer_record[PAYMENTS[i]] = history_editor.iloc[i]["Payment Amount"]
+                customer_record[DELAYS[i]] = history_editor.iloc[i]["Delay (Months)"]
+        else:
+            factors = [1.0, 0.98, 0.95, 0.94, 0.92, 0.90]
+            for i in range(6):
+                bill_val = round(outstanding * factors[i], 2)
+                customer_record[BILLS[i]] = bill_val
+                customer_record[PAYMENTS[i]] = round(bill_val * cov_multiplier, 2)
+                customer_record[DELAYS[i]] = delays_arr[i]
 
         try:
             input_df = pd.DataFrame([customer_record])
