@@ -16,6 +16,10 @@ data/raw/*.csv
 data/processed/*.csv
 data/processed/splits/*.csv
 data/processed/splits/*.npz
+data/generated/**/*.csv
+data/generated/**/reports/
+data/generated/creditguard_v2_sample_1k/
+data/generated/creditguard_v2_noisy/
 
 # Temporary files
 *.log
@@ -26,6 +30,7 @@ models/*.joblib
 !models/creditguard_model.joblib
 models/*.pkl
 reports/runs/**/*.joblib
+experiments/**/*.joblib
 
 # Test artifacts
 reports/tmp_test/

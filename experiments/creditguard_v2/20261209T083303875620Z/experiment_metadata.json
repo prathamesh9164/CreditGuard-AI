@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "experiment_version": "1.0.0",
+  "experimental": true,
+  "deployed_to_production": false,
+  "run_id": "20261209T083303875620Z",
+  "created_at": "2026-12-09T08:37:27.350511+00:00",
+  "dataset_id": "creditguard_v2",
+  "split_manifest_sha256": "47ba619a3dc550524c6d8e17ec39531bd824475b784183fc0f81b213bcae3793",
+  "split_hashes": {
+    "train": "b4c26b11a3776127845b325b3847f1b8593c8c7af17379e67f2ef09d58a381fd",
+    "validation": "f11fdf50ef73494780f506ebcad2c25005bdf167ad28cdcbb5acb6d122fab2c2",
+    "test": "61d130f3d96bda14fe782b09f04a2798c2a57d480b6fef04547ca5a535516456"
+  },
+  "random_seed": 42,
+  "selected_model": "Logistic regression",
+  "feature_set": "A",
+  "selected_features": [
+    "monthly_income",
+    "employment_type",
+    "credit_limit",
+    "credit_utilization",
+    "current_outstanding",
+    "debt_to_income",
+    "num_active_loans",
+    "credit_inquiries_6m",
+    "missed_payment_count_12m",
+    "delay_m1",
+    "delayed_months",
+    "average_repayment_delay",
+    "payment_coverage_ratio",
+    "cash_advance_6m",
+    "avg_monthly_spend"
+  ],
+  "raw_features": [
+    "monthly_income",
+    "employment_type",
+    "credit_limit",
+    "credit_utilization",
+    "current_outstanding",
+    "debt_to_income",
+    "num_active_loans",
+    "credit_inquiries_6m",
+    "missed_payment_count_12m",
+    "cash_advance_6m",
+    "avg_monthly_spend",
+    "num_credit_cards",
+    "transactions_6m",
+    "delay_m1",
+    "delay_m2",
+    "delay_m3",
+    "delay_m4",
+    "delay_m5",
+    "delay_m6",
+    "bill_amt_m1",
+    "bill_amt_m2",
+    "bill_amt_m3",
+    "bill_amt_m4",
+    "bill_amt_m5",
+    "bill_amt_m6",
+    "payment_amt_m1",
+    "payment_amt_m2",
+    "payment_amt_m3",
+    "payment_amt_m4",
+    "payment_amt_m5",
+    "payment_amt_m6"
+  ],
+  "tuned_selected": true,
+  "best_cv_parameters": {
+    "classifier__C": 1.0
+  },
+  "best_cv_average_precision": 0.5150838918105589,
+  "calibrated": true,
+  "calibration_method": "sigmoid (3 training folds)",
+  "calibration_validation_brier": {
+    "raw": 0.13034339138126394,
+    "sigmoid": 0.13033870294579064
+  },
+  "threshold_strategy": "f1",
+  "selected_threshold": 0.2625714171960922,
+  "alternative_validation_thresholds": {
+    "accuracy": 0.51,
+    "f1": 0.2625714171960922
+  },
+  "metrics": {
+    "train": {
+      "accuracy": 0.7761428571428571,
+      "precision": 0.4581994444747018,
+      "recall": 0.5951892465511143,
+      "f1": 0.5177868045297883,
+      "roc_auc": 0.7831403456289324,
+      "average_precision": 0.5156851201252708,
+      "brier_score": 0.12927232073572636,
+      "confusion_matrix": [
+        [
+          45917,
+          9948
+        ],
+        [
+          5722,
+          8413
+        ]
+      ],
+      "rows": 70000,
+      "default_rate": 0.20192857142857143,
+      "threshold": 0.2625714171960922,
+      "mcc": 0.38066130666856085,
+      "log_loss": 0.4124042078820678
+    },
+    "validation": {
+      "accuracy": 0.7768666666666667,
+      "precision": 0.4587441619097042,
+      "recall": 0.5836909871244635,
+      "f1": 0.5137294784251053,
+      "roc_auc": 0.780464448597702,
+      "average_precision": 0.5099002739924342,
+      "brier_score": 0.13033870294579064,
+      "confusion_matrix": [
+        [
+          9885,
+          2086
+        ],
+        [
+          1261,
+          1768
+        ]
+      ],
+      "rows": 15000,
+      "default_rate": 0.20193333333333333,
+      "threshold": 0.2625714171960922,
+      "mcc": 0.3761716610865617,
+      "log_loss": 0.4148491874949695
+    },
+    "test": {
+      "accuracy": 0.7766,
+      "precision": 0.4591163026917217,
+      "recall": 0.5968966655661935,
+      "f1": 0.5190182287928807,
+      "roc_auc": 0.7891955465501406,
+      "average_precision": 0.5254343170620055,
+      "brier_score": 0.12784842008632177,
+      "confusion_matrix": [
+        [
+          9841,
+          2130
+        ],
+        [
+          1221,
+          1808
+        ]
+      ],
+      "rows": 15000,
+      "default_rate": 0.20193333333333333,
+      "threshold": 0.2625714171960922,
+      "mcc": 0.3822430890095567,
+      "log_loss": 0.40832290658705417
+    }
+  },
+  "validation_thresholds": [
+    {
+      "threshold": 0.05,
+      "accuracy": 0.2657333333333333,
+      "precision": 0.21394282438919537,
+      "recall": 0.9858038956751403,
+      "f1": 0.3515836571294007
+    },
+    {
+      "threshold": 0.1,
+      "accuracy": 0.5536,
+      "precision": 0.295937673900946,
+      "recall": 0.877847474413998,
+      "f1": 0.44265024138505077
+    },
+    {
+      "threshold": 0.15,
+      "accuracy": 0.6676,
+      "precision": 0.3516750037896013,
+      "recall": 0.7659293496203368,
+      "f1": 0.4820278412632454
+    },
+    {
+      "threshold": 0.2,
+      "accuracy": 0.7315333333333334,
+      "precision": 0.4020031421838178,
+      "recall": 0.6758005942555299,
+      "f1": 0.5041251077453516
+    },
+    {
+      "threshold": 0.25,
+      "accuracy": 0.7688666666666667,
+      "precision": 0.44627085377821396,
+      "recall": 0.6005282271376692,
+      "f1": 0.5120337790288529
+    },
+    {
+      "threshold": 0.3,
+      "accuracy": 0.7914,
+      "precision": 0.4848300970873786,
+      "recall": 0.5275668537471112,
+      "f1": 0.505296442687747
+    },
+    {
+      "threshold": 0.35,
+      "accuracy": 0.806,
+      "precision": 0.5221271848270732,
+      "recall": 0.463519313304721,
+      "f1": 0.4910807974816369
+    },
+    {
+      "threshold": 0.4,
+      "accuracy": 0.8133333333333334,
+      "precision": 0.5533302282254309,
+      "recall": 0.39220864971937935,
+      "f1": 0.45904173106646057
+    },
+    {
+      "threshold": 0.45,
+      "accuracy": 0.8178,
+      "precision": 0.5854503464203233,
+      "recall": 0.33476394849785407,
+      "f1": 0.42596093257718964
+    },
+    {
+      "threshold": 0.5,
+      "accuracy": 0.8201333333333334,
+      "precision": 0.6219602063375093,
+      "recall": 0.2786398151205018,
+      "f1": 0.3848609211126311
+    },
+    {
+      "threshold": 0.55,
+      "accuracy": 0.8190666666666667,
+      "precision": 0.6551724137931034,
+      "recall": 0.2195444040937603,
+      "f1": 0.32888229475766567
+    },
+    {
+      "threshold": 0.6,
+      "accuracy": 0.8163333333333334,
+      "precision": 0.6902777777777778,
+      "recall": 0.16408055463849455,
+      "f1": 0.2651373699653241
+    },
+    {
+      "threshold": 0.65,
+      "accuracy": 0.8142,
+      "precision": 0.7429718875502008,
+      "recall": 0.12215252558600198,
+      "f1": 0.20981003685851998
+    },
+    {
+      "threshold": 0.7,
+      "accuracy": 0.8092666666666667,
+      "precision": 0.7658227848101266,
+      "recall": 0.07989435457246616,
+      "f1": 0.14469357249626308
+    },
+    {
+      "threshold": 0.75,
+      "accuracy": 0.8058666666666666,
+      "precision": 0.8502994011976048,
+      "recall": 0.0468801584681413,
+      "f1": 0.08886107634543179
+    },
+    {
+      "threshold": 0.8,
+      "accuracy": 0.8027333333333333,
+      "precision": 0.8804347826086957,
+      "recall": 0.026741498844503137,
+      "f1": 0.051906440243511695
+    },
+    {
+      "threshold": 0.85,
+      "accuracy": 0.8006,
+      "precision": 0.9130434782608695,
+      "recall": 0.013865962363816441,
+      "f1": 0.027317073170731707
+    },
+    {
+      "threshold": 0.9,
+      "accuracy": 0.7991333333333334,
+      "precision": 0.9444444444444444,
+      "recall": 0.005612413337735226,
+      "f1": 0.011158516573679028
+    },
+    {
+      "threshold": 0.95,
+      "accuracy": 0.7982,
+      "precision": 1.0,
+      "recall": 0.0006602839220864972,
+      "f1": 0.0013196964698119432
+    }
+  ],
+  "plots": [
+    "calibration_curve.png",
+    "threshold_tradeoff.png"
+  ],
+  "production_champion_reference": {
+    "run_id": "20261208T085147514985Z",
+    "model_name": "XGBoost",
+    "feature_set": "B",
+    "threshold": 0.5900000000000001,
+    "test": {
+      "accuracy": 0.8405399986633696,
+      "precision": 0.7420212765957447,
+      "recall": 0.2854706684856753,
+      "f1": 0.4123152709359606,
+      "roc_auc": 0.7942838209114857,
+      "average_precision": 0.5670176482127579,
+      "brier_score": 0.1198146641254425,
+      "confusion_matrix": [
+        [
+          11740,
+          291
+        ],
+        [
+          2095,
+          837
+        ]
+      ],
+      "rows": 14963,
+      "default_rate": 0.19595001002472767,
+      "threshold": 0.5900000000000001
+    }
+  },
+  "versions": {
+    "python": "3.11.8",
+    "sklearn": "1.9.1",
+    "xgboost": "3.2.0",
+    "lightgbm": "4.7.0",
+    "pandas": "3.1.1",
+    "numpy": "2.4.6"
+  },
+  "experimental_model_sha256": "2b77066740716a0d79b029102676e76550b67cb20a07dfe2034037c1571d0483"
+}

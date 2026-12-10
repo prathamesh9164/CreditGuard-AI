@@ -1,0 +1,1109 @@
+{
+  "validator_version": "1.0.0",
+  "generated_at": "2026-12-08T09:22:48.996163+00:00",
+  "overall_status": "WARNING",
+  "datasets": [
+    {
+      "dataset": "data/raw/creditguard_synthetic_credit_risk_100k.csv",
+      "rows": 100000,
+      "columns": 42,
+      "overall_status": "WARNING",
+      "checks": [
+        {
+          "name": "schema_and_types",
+          "status": "PASS",
+          "summary": "All 33 required columns present (9 supplementary raw columns).",
+          "details": {
+            "rows": 100000,
+            "columns": 42,
+            "missing_required": [],
+            "duplicate_columns": [],
+            "supplementary_present": [
+              "account_tenure_months",
+              "age",
+              "collections_history",
+              "education",
+              "employment_years",
+              "gender",
+              "marital_status",
+              "minimum_payment_ratio",
+              "region"
+            ],
+            "other_extra_columns": [],
+            "dtypes": {
+              "customer_id": "str",
+              "age": "int64",
+              "gender": "str",
+              "education": "str",
+              "marital_status": "str",
+              "employment_type": "str",
+              "region": "str",
+              "monthly_income": "float64",
+              "employment_years": "float64",
+              "credit_limit": "float64",
+              "credit_utilization": "float64",
+              "current_outstanding": "float64",
+              "debt_to_income": "float64",
+              "account_tenure_months": "int64",
+              "num_credit_cards": "int64",
+              "num_active_loans": "int64",
+              "credit_inquiries_6m": "int64",
+              "cash_advance_6m": "float64",
+              "missed_payment_count_12m": "int64",
+              "collections_history": "int64",
+              "minimum_payment_ratio": "float64",
+              "avg_monthly_spend": "float64",
+              "transactions_6m": "int64",
+              "default_next_month": "int64",
+              "bill_amt_m1": "float64",
+              "bill_amt_m2": "float64",
+              "bill_amt_m3": "float64",
+              "bill_amt_m4": "float64",
+              "bill_amt_m5": "float64",
+              "bill_amt_m6": "float64",
+              "payment_amt_m1": "float64",
+              "payment_amt_m2": "float64",
+              "payment_amt_m3": "float64",
+              "payment_amt_m4": "float64",
+              "payment_amt_m5": "float64",
+              "payment_amt_m6": "float64",
+              "delay_m1": "int64",
+              "delay_m2": "int64",
+              "delay_m3": "int64",
+              "delay_m4": "int64",
+              "delay_m5": "int64",
+              "delay_m6": "int64"
+            }
+          }
+        },
+        {
+          "name": "target_validity",
+          "status": "PASS",
+          "summary": "Binary target valid; default prevalence = 19.62% (19,621 / 100,000).",
+          "details": {
+            "counts": {
+              "0": 80379,
+              "1": 19621
+            },
+            "default_prevalence": 0.19621,
+            "nulls": 0
+          }
+        },
+        {
+          "name": "missingness_and_duplicates",
+          "status": "WARNING",
+          "summary": "exact_duplicates=250, duplicate_ids=250, columns_with_nulls=7.",
+          "details": {
+            "null_counts": {
+              "education": 1789,
+              "marital_status": 1200,
+              "monthly_income": 3508,
+              "employment_years": 2501,
+              "credit_utilization": 1199,
+              "bill_amt_m1": 1997,
+              "payment_amt_m1": 1999
+            },
+            "null_percentages": {
+              "education": 0.0179,
+              "marital_status": 0.012,
+              "monthly_income": 0.0351,
+              "employment_years": 0.025,
+              "credit_utilization": 0.012,
+              "bill_amt_m1": 0.02,
+              "payment_amt_m1": 0.02
+            },
+            "exact_duplicate_rows": 250,
+            "duplicate_customer_ids": 250,
+            "null_customer_ids": 0
+          }
+        },
+        {
+          "name": "ranges_and_domains",
+          "status": "WARNING",
+          "summary": "negatives=0, fractional_counts=0, invalid_employment=598, underage(<18)=97, over_limit(1-2)=880, extreme_util(>2)=120.",
+          "details": {
+            "negative_value_columns": {},
+            "non_numeric_columns": {},
+            "infinity_columns": {},
+            "fractional_count_columns": {},
+            "invalid_employment_types": {
+              "self employed": 598
+            },
+            "whitespace_dirty_categories": {
+              "education": 598,
+              "region": 601
+            },
+            "underage_lt_18": 97,
+            "over_limit_utilization_1_to_2": 880,
+            "extreme_utilization_gt_2": 120
+          }
+        },
+        {
+          "name": "logical_consistency",
+          "status": "WARNING",
+          "summary": "23,692 logical consistency diagnostic flags across 7 checks.",
+          "details": {
+            "utilization_vs_balance_limit_mismatch_gt_0_05": 120,
+            "outstanding_gt_credit_limit": 882,
+            "employment_years_gt_age_minus_14": 4406,
+            "unemployed_with_positive_employment_years": 6692,
+            "cash_advance_gt_credit_limit": 681,
+            "delayed_months_6m_gt_missed_12m": 10868,
+            "zero_bill_with_positive_payment": 43
+          }
+        },
+        {
+          "name": "target_feature_diagnostics",
+          "status": "WARNING",
+          "summary": "Synthetic-data diagnostic: 1 feature(s) exceed single-feature ROC-AUC 0.75: missed_payment_count_12m (0.7843)",
+          "details": {
+            "note": "Synthetic-data diagnostics only; not evidence of real-world credit-risk performance.",
+            "dominance_auc_threshold": 0.75,
+            "dominant_features": [
+              {
+                "feature": "missed_payment_count_12m",
+                "pearson_r": 0.4633,
+                "spearman_r": 0.4155,
+                "single_feature_roc_auc": 0.7843
+              }
+            ],
+            "top_10_features": [
+              {
+                "feature": "missed_payment_count_12m",
+                "pearson_r": 0.4633,
+                "spearman_r": 0.4155,
+                "single_feature_roc_auc": 0.7843
+              },
+              {
+                "feature": "credit_utilization",
+                "pearson_r": 0.1623,
+                "spearman_r": 0.1656,
+                "single_feature_roc_auc": 0.6204
+              },
+              {
+                "feature": "debt_to_income",
+                "pearson_r": 0.1341,
+                "spearman_r": 0.128,
+                "single_feature_roc_auc": 0.593
+              },
+              {
+                "feature": "current_outstanding",
+                "pearson_r": 0.0499,
+                "spearman_r": 0.068,
+                "single_feature_roc_auc": 0.5494
+              },
+              {
+                "feature": "monthly_income",
+                "pearson_r": -0.0623,
+                "spearman_r": -0.0646,
+                "single_feature_roc_auc": 0.5469
+              },
+              {
+                "feature": "bill_amt_m1",
+                "pearson_r": 0.0461,
+                "spearman_r": 0.0641,
+                "single_feature_roc_auc": 0.5466
+              },
+              {
+                "feature": "bill_amt_m2",
+                "pearson_r": 0.0452,
+                "spearman_r": 0.0639,
+                "single_feature_roc_auc": 0.5465
+              },
+              {
+                "feature": "bill_amt_m3",
+                "pearson_r": 0.0443,
+                "spearman_r": 0.0626,
+                "single_feature_roc_auc": 0.5455
+              },
+              {
+                "feature": "bill_amt_m4",
+                "pearson_r": 0.043,
+                "spearman_r": 0.0606,
+                "single_feature_roc_auc": 0.5441
+              },
+              {
+                "feature": "payment_amt_m2",
+                "pearson_r": 0.041,
+                "spearman_r": 0.0602,
+                "single_feature_roc_auc": 0.5438
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "dataset": "data/processed/splits/train_raw.csv",
+      "rows": 69825,
+      "columns": 66,
+      "overall_status": "WARNING",
+      "checks": [
+        {
+          "name": "schema_and_types",
+          "status": "WARNING",
+          "summary": "All required columns present; 9 supplementary and 24 extra columns found.",
+          "details": {
+            "rows": 69825,
+            "columns": 66,
+            "missing_required": [],
+            "duplicate_columns": [],
+            "supplementary_present": [
+              "account_tenure_months",
+              "age",
+              "collections_history",
+              "education",
+              "employment_years",
+              "gender",
+              "marital_status",
+              "minimum_payment_ratio",
+              "region"
+            ],
+            "other_extra_columns": [
+              "average_monthly_bill",
+              "average_monthly_payment",
+              "average_repayment_delay",
+              "bill_std",
+              "credit_inquiry_intensity",
+              "delayed_months",
+              "maximum_repayment_delay",
+              "minimum_repayment_delay",
+              "observed_bill_months",
+              "observed_payment_months",
+              "outstanding_to_income_ratio",
+              "outstanding_to_limit_ratio",
+              "payment_coefficient_variation",
+              "payment_coverage_ratio",
+              "payment_shortfall",
+              "payment_std",
+              "payment_to_income_ratio",
+              "recent_repayment_delay",
+              "repayment_delay_std",
+              "total_active_credit_accounts",
+              "total_bill_amount",
+              "total_payment_amount",
+              "utilization_above_100",
+              "utilization_above_80"
+            ],
+            "dtypes": {
+              "age": "float64",
+              "gender": "str",
+              "education": "str",
+              "marital_status": "str",
+              "employment_type": "str",
+              "region": "str",
+              "monthly_income": "float64",
+              "employment_years": "float64",
+              "credit_limit": "float64",
+              "credit_utilization": "float64",
+              "current_outstanding": "float64",
+              "debt_to_income": "float64",
+              "account_tenure_months": "int64",
+              "num_credit_cards": "int64",
+              "num_active_loans": "int64",
+              "credit_inquiries_6m": "int64",
+              "cash_advance_6m": "float64",
+              "missed_payment_count_12m": "int64",
+              "collections_history": "int64",
+              "minimum_payment_ratio": "float64",
+              "avg_monthly_spend": "float64",
+              "transactions_6m": "int64",
+              "bill_amt_m1": "float64",
+              "bill_amt_m2": "float64",
+              "bill_amt_m3": "float64",
+              "bill_amt_m4": "float64",
+              "bill_amt_m5": "float64",
+              "bill_amt_m6": "float64",
+              "payment_amt_m1": "float64",
+              "payment_amt_m2": "float64",
+              "payment_amt_m3": "float64",
+              "payment_amt_m4": "float64",
+              "payment_amt_m5": "float64",
+              "payment_amt_m6": "float64",
+              "delay_m1": "int64",
+              "delay_m2": "int64",
+              "delay_m3": "int64",
+              "delay_m4": "int64",
+              "delay_m5": "int64",
+              "delay_m6": "int64",
+              "outstanding_to_limit_ratio": "float64",
+              "utilization_above_80": "int64",
+              "utilization_above_100": "int64",
+              "average_repayment_delay": "float64",
+              "maximum_repayment_delay": "int64",
+              "minimum_repayment_delay": "int64",
+              "delayed_months": "int64",
+              "repayment_delay_std": "float64",
+              "recent_repayment_delay": "int64",
+              "total_bill_amount": "float64",
+              "total_payment_amount": "float64",
+              "average_monthly_bill": "float64",
+              "average_monthly_payment": "float64",
+              "payment_coverage_ratio": "float64",
+              "payment_shortfall": "float64",
+              "observed_bill_months": "int64",
+              "observed_payment_months": "int64",
+              "payment_std": "float64",
+              "bill_std": "float64",
+              "payment_coefficient_variation": "float64",
+              "payment_to_income_ratio": "float64",
+              "outstanding_to_income_ratio": "float64",
+              "total_active_credit_accounts": "int64",
+              "credit_inquiry_intensity": "float64",
+              "default_next_month": "int64",
+              "customer_id": "str"
+            }
+          }
+        },
+        {
+          "name": "target_validity",
+          "status": "PASS",
+          "summary": "Binary target valid; default prevalence = 19.60% (13,684 / 69,825).",
+          "details": {
+            "counts": {
+              "0": 56141,
+              "1": 13684
+            },
+            "default_prevalence": 0.19597565341926243,
+            "nulls": 0
+          }
+        },
+        {
+          "name": "missingness_and_duplicates",
+          "status": "WARNING",
+          "summary": "11 columns contain missing values (all <= 5.0%).",
+          "details": {
+            "null_counts": {
+              "age": 56,
+              "education": 1246,
+              "marital_status": 843,
+              "monthly_income": 2473,
+              "employment_years": 1762,
+              "credit_utilization": 847,
+              "bill_amt_m1": 1407,
+              "payment_amt_m1": 1400,
+              "payment_coverage_ratio": 30,
+              "payment_to_income_ratio": 2473,
+              "outstanding_to_income_ratio": 2473
+            },
+            "null_percentages": {
+              "age": 0.0008,
+              "education": 0.0178,
+              "marital_status": 0.0121,
+              "monthly_income": 0.0354,
+              "employment_years": 0.0252,
+              "credit_utilization": 0.0121,
+              "bill_amt_m1": 0.0202,
+              "payment_amt_m1": 0.0201,
+              "payment_coverage_ratio": 0.0004,
+              "payment_to_income_ratio": 0.0354,
+              "outstanding_to_income_ratio": 0.0354
+            },
+            "exact_duplicate_rows": 0,
+            "duplicate_customer_ids": 0,
+            "null_customer_ids": 0
+          }
+        },
+        {
+          "name": "ranges_and_domains",
+          "status": "WARNING",
+          "summary": "negatives=0, fractional_counts=0, invalid_employment=0, underage(<18)=0, over_limit(1-2)=618, extreme_util(>2)=88.",
+          "details": {
+            "negative_value_columns": {},
+            "non_numeric_columns": {},
+            "infinity_columns": {},
+            "fractional_count_columns": {},
+            "invalid_employment_types": {},
+            "whitespace_dirty_categories": {},
+            "underage_lt_18": 0,
+            "over_limit_utilization_1_to_2": 618,
+            "extreme_utilization_gt_2": 88
+          }
+        },
+        {
+          "name": "logical_consistency",
+          "status": "WARNING",
+          "summary": "16,577 logical consistency diagnostic flags across 7 checks.",
+          "details": {
+            "utilization_vs_balance_limit_mismatch_gt_0_05": 88,
+            "outstanding_gt_credit_limit": 619,
+            "employment_years_gt_age_minus_14": 3017,
+            "unemployed_with_positive_employment_years": 4759,
+            "cash_advance_gt_credit_limit": 493,
+            "delayed_months_6m_gt_missed_12m": 7571,
+            "zero_bill_with_positive_payment": 30
+          }
+        },
+        {
+          "name": "target_feature_diagnostics",
+          "status": "WARNING",
+          "summary": "Synthetic-data diagnostic: 1 feature(s) exceed single-feature ROC-AUC 0.75: missed_payment_count_12m (0.7834)",
+          "details": {
+            "note": "Synthetic-data diagnostics only; not evidence of real-world credit-risk performance.",
+            "dominance_auc_threshold": 0.75,
+            "dominant_features": [
+              {
+                "feature": "missed_payment_count_12m",
+                "pearson_r": 0.4618,
+                "spearman_r": 0.4139,
+                "single_feature_roc_auc": 0.7834
+              }
+            ],
+            "top_10_features": [
+              {
+                "feature": "missed_payment_count_12m",
+                "pearson_r": 0.4618,
+                "spearman_r": 0.4139,
+                "single_feature_roc_auc": 0.7834
+              },
+              {
+                "feature": "credit_utilization",
+                "pearson_r": 0.1642,
+                "spearman_r": 0.168,
+                "single_feature_roc_auc": 0.6221
+              },
+              {
+                "feature": "debt_to_income",
+                "pearson_r": 0.1341,
+                "spearman_r": 0.1283,
+                "single_feature_roc_auc": 0.5933
+              },
+              {
+                "feature": "current_outstanding",
+                "pearson_r": 0.0535,
+                "spearman_r": 0.0694,
+                "single_feature_roc_auc": 0.5505
+              },
+              {
+                "feature": "bill_amt_m1",
+                "pearson_r": 0.0487,
+                "spearman_r": 0.0649,
+                "single_feature_roc_auc": 0.5472
+              },
+              {
+                "feature": "bill_amt_m2",
+                "pearson_r": 0.0466,
+                "spearman_r": 0.0633,
+                "single_feature_roc_auc": 0.5461
+              },
+              {
+                "feature": "bill_amt_m3",
+                "pearson_r": 0.0464,
+                "spearman_r": 0.0627,
+                "single_feature_roc_auc": 0.5456
+              },
+              {
+                "feature": "monthly_income",
+                "pearson_r": -0.0602,
+                "spearman_r": -0.0624,
+                "single_feature_roc_auc": 0.5454
+              },
+              {
+                "feature": "bill_amt_m4",
+                "pearson_r": 0.0442,
+                "spearman_r": 0.0604,
+                "single_feature_roc_auc": 0.5439
+              },
+              {
+                "feature": "payment_amt_m2",
+                "pearson_r": 0.042,
+                "spearman_r": 0.0601,
+                "single_feature_roc_auc": 0.5437
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "dataset": "data/processed/splits/validation_raw.csv",
+      "rows": 14962,
+      "columns": 66,
+      "overall_status": "WARNING",
+      "checks": [
+        {
+          "name": "schema_and_types",
+          "status": "WARNING",
+          "summary": "All required columns present; 9 supplementary and 24 extra columns found.",
+          "details": {
+            "rows": 14962,
+            "columns": 66,
+            "missing_required": [],
+            "duplicate_columns": [],
+            "supplementary_present": [
+              "account_tenure_months",
+              "age",
+              "collections_history",
+              "education",
+              "employment_years",
+              "gender",
+              "marital_status",
+              "minimum_payment_ratio",
+              "region"
+            ],
+            "other_extra_columns": [
+              "average_monthly_bill",
+              "average_monthly_payment",
+              "average_repayment_delay",
+              "bill_std",
+              "credit_inquiry_intensity",
+              "delayed_months",
+              "maximum_repayment_delay",
+              "minimum_repayment_delay",
+              "observed_bill_months",
+              "observed_payment_months",
+              "outstanding_to_income_ratio",
+              "outstanding_to_limit_ratio",
+              "payment_coefficient_variation",
+              "payment_coverage_ratio",
+              "payment_shortfall",
+              "payment_std",
+              "payment_to_income_ratio",
+              "recent_repayment_delay",
+              "repayment_delay_std",
+              "total_active_credit_accounts",
+              "total_bill_amount",
+              "total_payment_amount",
+              "utilization_above_100",
+              "utilization_above_80"
+            ],
+            "dtypes": {
+              "age": "float64",
+              "gender": "str",
+              "education": "str",
+              "marital_status": "str",
+              "employment_type": "str",
+              "region": "str",
+              "monthly_income": "float64",
+              "employment_years": "float64",
+              "credit_limit": "float64",
+              "credit_utilization": "float64",
+              "current_outstanding": "float64",
+              "debt_to_income": "float64",
+              "account_tenure_months": "int64",
+              "num_credit_cards": "int64",
+              "num_active_loans": "int64",
+              "credit_inquiries_6m": "int64",
+              "cash_advance_6m": "float64",
+              "missed_payment_count_12m": "int64",
+              "collections_history": "int64",
+              "minimum_payment_ratio": "float64",
+              "avg_monthly_spend": "float64",
+              "transactions_6m": "int64",
+              "bill_amt_m1": "float64",
+              "bill_amt_m2": "float64",
+              "bill_amt_m3": "float64",
+              "bill_amt_m4": "float64",
+              "bill_amt_m5": "float64",
+              "bill_amt_m6": "float64",
+              "payment_amt_m1": "float64",
+              "payment_amt_m2": "float64",
+              "payment_amt_m3": "float64",
+              "payment_amt_m4": "float64",
+              "payment_amt_m5": "float64",
+              "payment_amt_m6": "float64",
+              "delay_m1": "int64",
+              "delay_m2": "int64",
+              "delay_m3": "int64",
+              "delay_m4": "int64",
+              "delay_m5": "int64",
+              "delay_m6": "int64",
+              "outstanding_to_limit_ratio": "float64",
+              "utilization_above_80": "int64",
+              "utilization_above_100": "int64",
+              "average_repayment_delay": "float64",
+              "maximum_repayment_delay": "int64",
+              "minimum_repayment_delay": "int64",
+              "delayed_months": "int64",
+              "repayment_delay_std": "float64",
+              "recent_repayment_delay": "int64",
+              "total_bill_amount": "float64",
+              "total_payment_amount": "float64",
+              "average_monthly_bill": "float64",
+              "average_monthly_payment": "float64",
+              "payment_coverage_ratio": "float64",
+              "payment_shortfall": "float64",
+              "observed_bill_months": "int64",
+              "observed_payment_months": "int64",
+              "payment_std": "float64",
+              "bill_std": "float64",
+              "payment_coefficient_variation": "float64",
+              "payment_to_income_ratio": "float64",
+              "outstanding_to_income_ratio": "float64",
+              "total_active_credit_accounts": "int64",
+              "credit_inquiry_intensity": "float64",
+              "default_next_month": "int64",
+              "customer_id": "str"
+            }
+          }
+        },
+        {
+          "name": "target_validity",
+          "status": "PASS",
+          "summary": "Binary target valid; default prevalence = 19.60% (2,932 / 14,962).",
+          "details": {
+            "counts": {
+              "0": 12030,
+              "1": 2932
+            },
+            "default_prevalence": 0.1959631065365593,
+            "nulls": 0
+          }
+        },
+        {
+          "name": "missingness_and_duplicates",
+          "status": "WARNING",
+          "summary": "11 columns contain missing values (all <= 5.0%).",
+          "details": {
+            "null_counts": {
+              "age": 22,
+              "education": 267,
+              "marital_status": 174,
+              "monthly_income": 503,
+              "employment_years": 359,
+              "credit_utilization": 178,
+              "bill_amt_m1": 303,
+              "payment_amt_m1": 291,
+              "payment_coverage_ratio": 9,
+              "payment_to_income_ratio": 503,
+              "outstanding_to_income_ratio": 503
+            },
+            "null_percentages": {
+              "age": 0.0015,
+              "education": 0.0178,
+              "marital_status": 0.0116,
+              "monthly_income": 0.0336,
+              "employment_years": 0.024,
+              "credit_utilization": 0.0119,
+              "bill_amt_m1": 0.0203,
+              "payment_amt_m1": 0.0194,
+              "payment_coverage_ratio": 0.0006,
+              "payment_to_income_ratio": 0.0336,
+              "outstanding_to_income_ratio": 0.0336
+            },
+            "exact_duplicate_rows": 0,
+            "duplicate_customer_ids": 0,
+            "null_customer_ids": 0
+          }
+        },
+        {
+          "name": "ranges_and_domains",
+          "status": "WARNING",
+          "summary": "negatives=0, fractional_counts=0, invalid_employment=0, underage(<18)=0, over_limit(1-2)=133, extreme_util(>2)=14.",
+          "details": {
+            "negative_value_columns": {},
+            "non_numeric_columns": {},
+            "infinity_columns": {},
+            "fractional_count_columns": {},
+            "invalid_employment_types": {},
+            "whitespace_dirty_categories": {},
+            "underage_lt_18": 0,
+            "over_limit_utilization_1_to_2": 133,
+            "extreme_utilization_gt_2": 14
+          }
+        },
+        {
+          "name": "logical_consistency",
+          "status": "WARNING",
+          "summary": "3,485 logical consistency diagnostic flags across 7 checks.",
+          "details": {
+            "utilization_vs_balance_limit_mismatch_gt_0_05": 14,
+            "outstanding_gt_credit_limit": 134,
+            "employment_years_gt_age_minus_14": 644,
+            "unemployed_with_positive_employment_years": 961,
+            "cash_advance_gt_credit_limit": 88,
+            "delayed_months_6m_gt_missed_12m": 1635,
+            "zero_bill_with_positive_payment": 9
+          }
+        },
+        {
+          "name": "target_feature_diagnostics",
+          "status": "WARNING",
+          "summary": "Synthetic-data diagnostic: 1 feature(s) exceed single-feature ROC-AUC 0.75: missed_payment_count_12m (0.7889)",
+          "details": {
+            "note": "Synthetic-data diagnostics only; not evidence of real-world credit-risk performance.",
+            "dominance_auc_threshold": 0.75,
+            "dominant_features": [
+              {
+                "feature": "missed_payment_count_12m",
+                "pearson_r": 0.4661,
+                "spearman_r": 0.4219,
+                "single_feature_roc_auc": 0.7889
+              }
+            ],
+            "top_10_features": [
+              {
+                "feature": "missed_payment_count_12m",
+                "pearson_r": 0.4661,
+                "spearman_r": 0.4219,
+                "single_feature_roc_auc": 0.7889
+              },
+              {
+                "feature": "credit_utilization",
+                "pearson_r": 0.1606,
+                "spearman_r": 0.1626,
+                "single_feature_roc_auc": 0.6182
+              },
+              {
+                "feature": "debt_to_income",
+                "pearson_r": 0.1337,
+                "spearman_r": 0.1277,
+                "single_feature_roc_auc": 0.5929
+              },
+              {
+                "feature": "monthly_income",
+                "pearson_r": -0.0716,
+                "spearman_r": -0.071,
+                "single_feature_roc_auc": 0.5516
+              },
+              {
+                "feature": "bill_amt_m2",
+                "pearson_r": 0.0433,
+                "spearman_r": 0.0679,
+                "single_feature_roc_auc": 0.5494
+              },
+              {
+                "feature": "current_outstanding",
+                "pearson_r": 0.0444,
+                "spearman_r": 0.0675,
+                "single_feature_roc_auc": 0.5491
+              },
+              {
+                "feature": "bill_amt_m1",
+                "pearson_r": 0.0421,
+                "spearman_r": 0.0656,
+                "single_feature_roc_auc": 0.5477
+              },
+              {
+                "feature": "bill_amt_m3",
+                "pearson_r": 0.0403,
+                "spearman_r": 0.0641,
+                "single_feature_roc_auc": 0.5466
+              },
+              {
+                "feature": "bill_amt_m4",
+                "pearson_r": 0.0417,
+                "spearman_r": 0.0628,
+                "single_feature_roc_auc": 0.5457
+              },
+              {
+                "feature": "bill_amt_m5",
+                "pearson_r": 0.0395,
+                "spearman_r": 0.0626,
+                "single_feature_roc_auc": 0.5456
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "dataset": "data/processed/splits/test_raw.csv",
+      "rows": 14963,
+      "columns": 66,
+      "overall_status": "WARNING",
+      "checks": [
+        {
+          "name": "schema_and_types",
+          "status": "WARNING",
+          "summary": "All required columns present; 9 supplementary and 24 extra columns found.",
+          "details": {
+            "rows": 14963,
+            "columns": 66,
+            "missing_required": [],
+            "duplicate_columns": [],
+            "supplementary_present": [
+              "account_tenure_months",
+              "age",
+              "collections_history",
+              "education",
+              "employment_years",
+              "gender",
+              "marital_status",
+              "minimum_payment_ratio",
+              "region"
+            ],
+            "other_extra_columns": [
+              "average_monthly_bill",
+              "average_monthly_payment",
+              "average_repayment_delay",
+              "bill_std",
+              "credit_inquiry_intensity",
+              "delayed_months",
+              "maximum_repayment_delay",
+              "minimum_repayment_delay",
+              "observed_bill_months",
+              "observed_payment_months",
+              "outstanding_to_income_ratio",
+              "outstanding_to_limit_ratio",
+              "payment_coefficient_variation",
+              "payment_coverage_ratio",
+              "payment_shortfall",
+              "payment_std",
+              "payment_to_income_ratio",
+              "recent_repayment_delay",
+              "repayment_delay_std",
+              "total_active_credit_accounts",
+              "total_bill_amount",
+              "total_payment_amount",
+              "utilization_above_100",
+              "utilization_above_80"
+            ],
+            "dtypes": {
+              "age": "float64",
+              "gender": "str",
+              "education": "str",
+              "marital_status": "str",
+              "employment_type": "str",
+              "region": "str",
+              "monthly_income": "float64",
+              "employment_years": "float64",
+              "credit_limit": "float64",
+              "credit_utilization": "float64",
+              "current_outstanding": "float64",
+              "debt_to_income": "float64",
+              "account_tenure_months": "int64",
+              "num_credit_cards": "int64",
+              "num_active_loans": "int64",
+              "credit_inquiries_6m": "int64",
+              "cash_advance_6m": "float64",
+              "missed_payment_count_12m": "int64",
+              "collections_history": "int64",
+              "minimum_payment_ratio": "float64",
+              "avg_monthly_spend": "float64",
+              "transactions_6m": "int64",
+              "bill_amt_m1": "float64",
+              "bill_amt_m2": "float64",
+              "bill_amt_m3": "float64",
+              "bill_amt_m4": "float64",
+              "bill_amt_m5": "float64",
+              "bill_amt_m6": "float64",
+              "payment_amt_m1": "float64",
+              "payment_amt_m2": "float64",
+              "payment_amt_m3": "float64",
+              "payment_amt_m4": "float64",
+              "payment_amt_m5": "float64",
+              "payment_amt_m6": "float64",
+              "delay_m1": "int64",
+              "delay_m2": "int64",
+              "delay_m3": "int64",
+              "delay_m4": "int64",
+              "delay_m5": "int64",
+              "delay_m6": "int64",
+              "outstanding_to_limit_ratio": "float64",
+              "utilization_above_80": "int64",
+              "utilization_above_100": "int64",
+              "average_repayment_delay": "float64",
+              "maximum_repayment_delay": "int64",
+              "minimum_repayment_delay": "int64",
+              "delayed_months": "int64",
+              "repayment_delay_std": "float64",
+              "recent_repayment_delay": "int64",
+              "total_bill_amount": "float64",
+              "total_payment_amount": "float64",
+              "average_monthly_bill": "float64",
+              "average_monthly_payment": "float64",
+              "payment_coverage_ratio": "float64",
+              "payment_shortfall": "float64",
+              "observed_bill_months": "int64",
+              "observed_payment_months": "int64",
+              "payment_std": "float64",
+              "bill_std": "float64",
+              "payment_coefficient_variation": "float64",
+              "payment_to_income_ratio": "float64",
+              "outstanding_to_income_ratio": "float64",
+              "total_active_credit_accounts": "int64",
+              "credit_inquiry_intensity": "float64",
+              "default_next_month": "int64",
+              "customer_id": "str"
+            }
+          }
+        },
+        {
+          "name": "target_validity",
+          "status": "PASS",
+          "summary": "Binary target valid; default prevalence = 19.60% (2,932 / 14,963).",
+          "details": {
+            "counts": {
+              "0": 12031,
+              "1": 2932
+            },
+            "default_prevalence": 0.19595001002472767,
+            "nulls": 0
+          }
+        },
+        {
+          "name": "missingness_and_duplicates",
+          "status": "WARNING",
+          "summary": "11 columns contain missing values (all <= 5.0%).",
+          "details": {
+            "null_counts": {
+              "age": 19,
+              "education": 271,
+              "marital_status": 181,
+              "monthly_income": 518,
+              "employment_years": 376,
+              "credit_utilization": 171,
+              "bill_amt_m1": 285,
+              "payment_amt_m1": 307,
+              "payment_coverage_ratio": 4,
+              "payment_to_income_ratio": 518,
+              "outstanding_to_income_ratio": 518
+            },
+            "null_percentages": {
+              "age": 0.0013,
+              "education": 0.0181,
+              "marital_status": 0.0121,
+              "monthly_income": 0.0346,
+              "employment_years": 0.0251,
+              "credit_utilization": 0.0114,
+              "bill_amt_m1": 0.019,
+              "payment_amt_m1": 0.0205,
+              "payment_coverage_ratio": 0.0003,
+              "payment_to_income_ratio": 0.0346,
+              "outstanding_to_income_ratio": 0.0346
+            },
+            "exact_duplicate_rows": 0,
+            "duplicate_customer_ids": 0,
+            "null_customer_ids": 0
+          }
+        },
+        {
+          "name": "ranges_and_domains",
+          "status": "WARNING",
+          "summary": "negatives=0, fractional_counts=0, invalid_employment=0, underage(<18)=0, over_limit(1-2)=127, extreme_util(>2)=18.",
+          "details": {
+            "negative_value_columns": {},
+            "non_numeric_columns": {},
+            "infinity_columns": {},
+            "fractional_count_columns": {},
+            "invalid_employment_types": {},
+            "whitespace_dirty_categories": {},
+            "underage_lt_18": 0,
+            "over_limit_utilization_1_to_2": 127,
+            "extreme_utilization_gt_2": 18
+          }
+        },
+        {
+          "name": "logical_consistency",
+          "status": "WARNING",
+          "summary": "3,495 logical consistency diagnostic flags across 7 checks.",
+          "details": {
+            "utilization_vs_balance_limit_mismatch_gt_0_05": 18,
+            "outstanding_gt_credit_limit": 127,
+            "employment_years_gt_age_minus_14": 644,
+            "unemployed_with_positive_employment_years": 964,
+            "cash_advance_gt_credit_limit": 98,
+            "delayed_months_6m_gt_missed_12m": 1640,
+            "zero_bill_with_positive_payment": 4
+          }
+        },
+        {
+          "name": "target_feature_diagnostics",
+          "status": "WARNING",
+          "summary": "Synthetic-data diagnostic: 1 feature(s) exceed single-feature ROC-AUC 0.75: missed_payment_count_12m (0.7843)",
+          "details": {
+            "note": "Synthetic-data diagnostics only; not evidence of real-world credit-risk performance.",
+            "dominance_auc_threshold": 0.75,
+            "dominant_features": [
+              {
+                "feature": "missed_payment_count_12m",
+                "pearson_r": 0.4672,
+                "spearman_r": 0.4161,
+                "single_feature_roc_auc": 0.7843
+              }
+            ],
+            "top_10_features": [
+              {
+                "feature": "missed_payment_count_12m",
+                "pearson_r": 0.4672,
+                "spearman_r": 0.4161,
+                "single_feature_roc_auc": 0.7843
+              },
+              {
+                "feature": "credit_utilization",
+                "pearson_r": 0.1533,
+                "spearman_r": 0.156,
+                "single_feature_roc_auc": 0.6134
+              },
+              {
+                "feature": "debt_to_income",
+                "pearson_r": 0.1333,
+                "spearman_r": 0.1254,
+                "single_feature_roc_auc": 0.5912
+              },
+              {
+                "feature": "monthly_income",
+                "pearson_r": -0.0632,
+                "spearman_r": -0.0684,
+                "single_feature_roc_auc": 0.5498
+              },
+              {
+                "feature": "bill_amt_m2",
+                "pearson_r": 0.0406,
+                "spearman_r": 0.0616,
+                "single_feature_roc_auc": 0.5448
+              },
+              {
+                "feature": "current_outstanding",
+                "pearson_r": 0.0385,
+                "spearman_r": 0.0613,
+                "single_feature_roc_auc": 0.5446
+              },
+              {
+                "feature": "bill_amt_m3",
+                "pearson_r": 0.038,
+                "spearman_r": 0.059,
+                "single_feature_roc_auc": 0.5429
+              },
+              {
+                "feature": "bill_amt_m1",
+                "pearson_r": 0.0382,
+                "spearman_r": 0.0581,
+                "single_feature_roc_auc": 0.5422
+              },
+              {
+                "feature": "bill_amt_m4",
+                "pearson_r": 0.038,
+                "spearman_r": 0.0578,
+                "single_feature_roc_auc": 0.542
+              },
+              {
+                "feature": "payment_amt_m2",
+                "pearson_r": 0.0384,
+                "spearman_r": 0.0574,
+                "single_feature_roc_auc": 0.5418
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "split_integrity": {
+    "name": "split_integrity",
+    "status": "PASS",
+    "summary": "ID overlaps=0, schema_consistent=True, target_rates={'train': 0.195976, 'validation': 0.195963, 'test': 0.19595}, large_mean_shifts=0.",
+    "details": {
+      "note": "Descriptive split integrity check only; holdout test metrics are never used for model/threshold selection.",
+      "rows_per_split": {
+        "train": 69825,
+        "validation": 14962,
+        "test": 14963
+      },
+      "duplicate_ids_within_split": {
+        "train": 0,
+        "validation": 0,
+        "test": 0
+      },
+      "cross_split_id_overlaps": {},
+      "schema_consistent": true,
+      "target_prevalence_per_split": {
+        "train": 0.195976,
+        "validation": 0.195963,
+        "test": 0.19595
+      },
+      "large_mean_shifts_gt_0_10_std": []
+    }
+  }
+}

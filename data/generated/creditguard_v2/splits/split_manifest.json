@@ -1,0 +1,47 @@
+{
+  "source_dataset_id": "creditguard_v2",
+  "source_csv": "creditguard_v2.csv",
+  "source_csv_sha256": "4de46e49c8cbb6ea413e997b9f4011fce880b21fb48998f920f4bb89208ed516",
+  "splitter_version": "1.0.0",
+  "random_seed": 42,
+  "proportions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "partitions": {
+    "train": {
+      "file": "train_raw.csv",
+      "rows": 70000,
+      "class_counts": {
+        "0": 55865,
+        "1": 14135
+      },
+      "default_prevalence": 0.201929,
+      "sha256": "b4c26b11a3776127845b325b3847f1b8593c8c7af17379e67f2ef09d58a381fd"
+    },
+    "validation": {
+      "file": "validation_raw.csv",
+      "rows": 15000,
+      "class_counts": {
+        "0": 11971,
+        "1": 3029
+      },
+      "default_prevalence": 0.201933,
+      "sha256": "f11fdf50ef73494780f506ebcad2c25005bdf167ad28cdcbb5acb6d122fab2c2"
+    },
+    "test": {
+      "file": "test_raw.csv",
+      "rows": 15000,
+      "class_counts": {
+        "0": 11971,
+        "1": 3029
+      },
+      "default_prevalence": 0.201933,
+      "sha256": "61d130f3d96bda14fe782b09f04a2798c2a57d480b6fef04547ca5a535516456"
+    }
+  },
+  "customer_id_overlap_verified": true,
+  "customer_id_overlap_count": 0,
+  "generated_at": "2026-12-08T09:51:03.246708+00:00"
+}

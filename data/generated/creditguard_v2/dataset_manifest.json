@@ -1,0 +1,14 @@
+{
+  "dataset_id": "creditguard_v2",
+  "generator_version": "1.0.0",
+  "schema_version": 1,
+  "random_seed": 42,
+  "config_sha256": "e505973bbebcce6b672fdfab00910a0fd83e5314dde53b703a98558ceab80b97",
+  "csv_sha256": "4de46e49c8cbb6ea413e997b9f4011fce880b21fb48998f920f4bb89208ed516",
+  "csv_file": "creditguard_v2.csv",
+  "rows": 100000,
+  "columns": 42,
+  "noise_injected": false,
+  "target_prevalence": 0.20193,
+  "generated_at": "2026-12-08T09:29:10.102838+00:00"
+}

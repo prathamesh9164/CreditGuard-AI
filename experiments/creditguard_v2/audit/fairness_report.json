@@ -1,0 +1,849 @@
+{
+  "audit_version": "1.0.0",
+  "created_at": "2026-12-10T09:22:05.037219+00:00",
+  "dataset_id": "creditguard_v2",
+  "experiment_run_id": "20261209T083303875620Z",
+  "model_artifact_sha256": "2b77066740716a0d79b029102676e76550b67cb20a07dfe2034037c1571d0483",
+  "split_manifest_sha256": "47ba619a3dc550524c6d8e17ec39531bd824475b784183fc0f81b213bcae3793",
+  "validation_csv_sha256": "f11fdf50ef73494780f506ebcad2c25005bdf167ad28cdcbb5acb6d122fab2c2",
+  "selected_model": "Logistic regression",
+  "feature_set": "A",
+  "selected_threshold": 0.2625714171960922,
+  "validation_rows": 15000,
+  "plots": [
+    "feature_importance.png",
+    "shap_summary.png",
+    "fairness_subgroups.png"
+  ],
+  "versions": {
+    "python": "3.11.8",
+    "sklearn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2",
+    "shap": "0.51.0"
+  },
+  "fairness": {
+    "min_group_size": 100,
+    "attributes": {
+      "age_band": {
+        "groups": [
+          {
+            "group": "45-59",
+            "count": 5261,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.202243,
+            "default_prevalence_ci95": [
+              0.191608,
+              0.213312
+            ],
+            "selection_rate": 0.272762,
+            "selection_rate_ci95": [
+              0.260896,
+              0.284959
+            ],
+            "precision": 0.44878,
+            "recall": 0.605263,
+            "recall_ci95": [
+              0.575565,
+              0.634204
+            ],
+            "fpr": 0.188468,
+            "fpr_ci95": [
+              0.176923,
+              0.200583
+            ],
+            "fnr": 0.394737,
+            "accuracy": 0.769816
+          },
+          {
+            "group": "30-44",
+            "count": 5040,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.203373,
+            "default_prevalence_ci95": [
+              0.192488,
+              0.214709
+            ],
+            "selection_rate": 0.261508,
+            "selection_rate_ci95": [
+              0.24956,
+              0.273819
+            ],
+            "precision": 0.475721,
+            "recall": 0.611707,
+            "recall_ci95": [
+              0.581507,
+              0.641073
+            ],
+            "fpr": 0.172105,
+            "fpr_ci95": [
+              0.160744,
+              0.184093
+            ],
+            "fnr": 0.388293,
+            "accuracy": 0.783929
+          },
+          {
+            "group": "18-29",
+            "count": 2387,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.2677,
+            "default_prevalence_ci95": [
+              0.250322,
+              0.285825
+            ],
+            "selection_rate": 0.365312,
+            "selection_rate_ci95": [
+              0.346226,
+              0.384831
+            ],
+            "precision": 0.469037,
+            "recall": 0.640063,
+            "recall_ci95": [
+              0.602112,
+              0.676339
+            ],
+            "fpr": 0.264874,
+            "fpr_ci95": [
+              0.24472,
+              0.28606
+            ],
+            "fnr": 0.359937,
+            "accuracy": 0.709677
+          },
+          {
+            "group": "60+",
+            "count": 2312,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.13019,
+            "default_prevalence_ci95": [
+              0.117085,
+              0.144523
+            ],
+            "selection_rate": 0.099048,
+            "selection_rate_ci95": [
+              0.087529,
+              0.111898
+            ],
+            "precision": 0.384279,
+            "recall": 0.292359,
+            "recall_ci95": [
+              0.243849,
+              0.346102
+            ],
+            "fpr": 0.070114,
+            "fpr_ci95": [
+              0.059755,
+              0.082113
+            ],
+            "fnr": 0.707641,
+            "accuracy": 0.846886
+          }
+        ],
+        "disparity_summary": {
+          "reference_group_largest": "45-59",
+          "min_selection_group": "60+",
+          "max_selection_group": "18-29",
+          "eligible_groups": 4,
+          "selection_rate_diff": 0.266264,
+          "demographic_parity_ratio": 0.271133,
+          "parity_ratio_definition": "min_selection_rate / max_selection_rate across eligible groups (n >= min_group_size, excluding Missing)",
+          "tpr_diff": 0.347704,
+          "fpr_diff": 0.19476
+        }
+      },
+      "gender": {
+        "groups": [
+          {
+            "group": "Male",
+            "count": 7420,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.197709,
+            "default_prevalence_ci95": [
+              0.188804,
+              0.206926
+            ],
+            "selection_rate": 0.249191,
+            "selection_rate_ci95": [
+              0.239481,
+              0.259161
+            ],
+            "precision": 0.449432,
+            "recall": 0.566462,
+            "recall_ci95": [
+              0.540962,
+              0.591615
+            ],
+            "fpr": 0.171006,
+            "fpr_ci95": [
+              0.161655,
+              0.180782
+            ],
+            "fnr": 0.433538,
+            "accuracy": 0.777089
+          },
+          {
+            "group": "Female",
+            "count": 7288,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.206641,
+            "default_prevalence_ci95": [
+              0.197501,
+              0.21609
+            ],
+            "selection_rate": 0.263721,
+            "selection_rate_ci95": [
+              0.253731,
+              0.27396
+            ],
+            "precision": 0.470864,
+            "recall": 0.60093,
+            "recall_ci95": [
+              0.57597,
+              0.625375
+            ],
+            "fpr": 0.175891,
+            "fpr_ci95": [
+              0.166293,
+              0.185918
+            ],
+            "fnr": 0.39907,
+            "accuracy": 0.777991
+          },
+          {
+            "group": "Other",
+            "count": 292,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.191781,
+            "default_prevalence_ci95": [
+              0.150742,
+              0.240824
+            ],
+            "selection_rate": 0.284247,
+            "selection_rate_ci95": [
+              0.235574,
+              0.338523
+            ],
+            "precision": 0.385542,
+            "recall": 0.571429,
+            "recall_ci95": [
+              0.441376,
+              0.69231
+            ],
+            "fpr": 0.216102,
+            "fpr_ci95": [
+              0.168362,
+              0.272936
+            ],
+            "fnr": 0.428571,
+            "accuracy": 0.743151
+          }
+        ],
+        "disparity_summary": {
+          "reference_group_largest": "Male",
+          "min_selection_group": "Male",
+          "max_selection_group": "Other",
+          "eligible_groups": 3,
+          "selection_rate_diff": 0.035056,
+          "demographic_parity_ratio": 0.876671,
+          "parity_ratio_definition": "min_selection_rate / max_selection_rate across eligible groups (n >= min_group_size, excluding Missing)",
+          "tpr_diff": 0.034468,
+          "fpr_diff": 0.045096
+        }
+      },
+      "employment_type": {
+        "groups": [
+          {
+            "group": "Salaried",
+            "count": 8384,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.176646,
+            "default_prevalence_ci95": [
+              0.168631,
+              0.184957
+            ],
+            "selection_rate": 0.194418,
+            "selection_rate_ci95": [
+              0.186087,
+              0.203028
+            ],
+            "precision": 0.454601,
+            "recall": 0.500338,
+            "recall_ci95": [
+              0.474905,
+              0.525769
+            ],
+            "fpr": 0.128785,
+            "fpr_ci95": [
+              0.121089,
+              0.136893
+            ],
+            "fnr": 0.499662,
+            "accuracy": 0.805701
+          },
+          {
+            "group": "Self-employed",
+            "count": 2525,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.225347,
+            "default_prevalence_ci95": [
+              0.209474,
+              0.242053
+            ],
+            "selection_rate": 0.32198,
+            "selection_rate_ci95": [
+              0.304038,
+              0.340463
+            ],
+            "precision": 0.450185,
+            "recall": 0.643234,
+            "recall_ci95": [
+              0.603032,
+              0.681514
+            ],
+            "fpr": 0.228528,
+            "fpr_ci95": [
+              0.210463,
+              0.247657
+            ],
+            "fnr": 0.356766,
+            "accuracy": 0.742574
+          },
+          {
+            "group": "Business owner",
+            "count": 1643,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.172855,
+            "default_prevalence_ci95": [
+              0.155339,
+              0.191896
+            ],
+            "selection_rate": 0.202069,
+            "selection_rate_ci95": [
+              0.183358,
+              0.22217
+            ],
+            "precision": 0.439759,
+            "recall": 0.514085,
+            "recall_ci95": [
+              0.456157,
+              0.571636
+            ],
+            "fpr": 0.136865,
+            "fpr_ci95": [
+              0.119612,
+              0.156165
+            ],
+            "fnr": 0.485915,
+            "accuracy": 0.8028
+          },
+          {
+            "group": "Contract",
+            "count": 1540,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.273377,
+            "default_prevalence_ci95": [
+              0.251701,
+              0.29618
+            ],
+            "selection_rate": 0.398052,
+            "selection_rate_ci95": [
+              0.373887,
+              0.422724
+            ],
+            "precision": 0.489396,
+            "recall": 0.712589,
+            "recall_ci95": [
+              0.66759,
+              0.753743
+            ],
+            "fpr": 0.279714,
+            "fpr_ci95": [
+              0.254203,
+              0.306733
+            ],
+            "fnr": 0.287411,
+            "accuracy": 0.718182
+          },
+          {
+            "group": "Unemployed",
+            "count": 908,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.301762,
+            "default_prevalence_ci95": [
+              0.272792,
+              0.332403
+            ],
+            "selection_rate": 0.513216,
+            "selection_rate_ci95": [
+              0.480718,
+              0.545602
+            ],
+            "precision": 0.461373,
+            "recall": 0.784672,
+            "recall_ci95": [
+              0.732243,
+              0.829229
+            ],
+            "fpr": 0.395899,
+            "fpr_ci95": [
+              0.358568,
+              0.434484
+            ],
+            "fnr": 0.215328,
+            "accuracy": 0.65859
+          }
+        ],
+        "disparity_summary": {
+          "reference_group_largest": "Salaried",
+          "min_selection_group": "Salaried",
+          "max_selection_group": "Unemployed",
+          "eligible_groups": 5,
+          "selection_rate_diff": 0.318798,
+          "demographic_parity_ratio": 0.378823,
+          "parity_ratio_definition": "min_selection_rate / max_selection_rate across eligible groups (n >= min_group_size, excluding Missing)",
+          "tpr_diff": 0.284334,
+          "fpr_diff": 0.267114
+        }
+      },
+      "education": {
+        "groups": [
+          {
+            "group": "Graduate",
+            "count": 4514,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.205583,
+            "default_prevalence_ci95": [
+              0.194046,
+              0.21762
+            ],
+            "selection_rate": 0.253655,
+            "selection_rate_ci95": [
+              0.241176,
+              0.266554
+            ],
+            "precision": 0.460262,
+            "recall": 0.567888,
+            "recall_ci95": [
+              0.535801,
+              0.599415
+            ],
+            "fpr": 0.172337,
+            "fpr_ci95": [
+              0.160328,
+              0.185047
+            ],
+            "fnr": 0.432112,
+            "accuracy": 0.774258
+          },
+          {
+            "group": "University",
+            "count": 4172,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.212128,
+            "default_prevalence_ci95": [
+              0.199991,
+              0.224796
+            ],
+            "selection_rate": 0.255513,
+            "selection_rate_ci95": [
+              0.242507,
+              0.268968
+            ],
+            "precision": 0.486867,
+            "recall": 0.586441,
+            "recall_ci95": [
+              0.553689,
+              0.618445
+            ],
+            "fpr": 0.166413,
+            "fpr_ci95": [
+              0.154071,
+              0.179534
+            ],
+            "fnr": 0.413559,
+            "accuracy": 0.78116
+          },
+          {
+            "group": "High School",
+            "count": 2906,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.191328,
+            "default_prevalence_ci95": [
+              0.177438,
+              0.206033
+            ],
+            "selection_rate": 0.267034,
+            "selection_rate_ci95": [
+              0.251264,
+              0.283419
+            ],
+            "precision": 0.426546,
+            "recall": 0.595324,
+            "recall_ci95": [
+              0.554006,
+              0.635333
+            ],
+            "fpr": 0.189362,
+            "fpr_ci95": [
+              0.174033,
+              0.205705
+            ],
+            "fnr": 0.404676,
+            "accuracy": 0.769443
+          },
+          {
+            "group": "Postgraduate",
+            "count": 2684,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.196349,
+            "default_prevalence_ci95": [
+              0.181759,
+              0.211806
+            ],
+            "selection_rate": 0.259687,
+            "selection_rate_ci95": [
+              0.243451,
+              0.27661
+            ],
+            "precision": 0.447633,
+            "recall": 0.59203,
+            "recall_ci95": [
+              0.549552,
+              0.633177
+            ],
+            "fpr": 0.178489,
+            "fpr_ci95": [
+              0.162905,
+              0.195216
+            ],
+            "fnr": 0.40797,
+            "accuracy": 0.776453
+          },
+          {
+            "group": "Other",
+            "count": 724,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.183702,
+            "default_prevalence_ci95": [
+              0.157189,
+              0.213553
+            ],
+            "selection_rate": 0.234807,
+            "selection_rate_ci95": [
+              0.20538,
+              0.267032
+            ],
+            "precision": 0.464706,
+            "recall": 0.593985,
+            "recall_ci95": [
+              0.509024,
+              0.67367
+            ],
+            "fpr": 0.153976,
+            "fpr_ci95": [
+              0.12712,
+              0.185301
+            ],
+            "fnr": 0.406015,
+            "accuracy": 0.799724
+          }
+        ],
+        "disparity_summary": {
+          "reference_group_largest": "Graduate",
+          "min_selection_group": "Other",
+          "max_selection_group": "High School",
+          "eligible_groups": 5,
+          "selection_rate_diff": 0.032227,
+          "demographic_parity_ratio": 0.879315,
+          "parity_ratio_definition": "min_selection_rate / max_selection_rate across eligible groups (n >= min_group_size, excluding Missing)",
+          "tpr_diff": 0.027436,
+          "fpr_diff": 0.035386
+        }
+      },
+      "marital_status": {
+        "groups": [
+          {
+            "group": "Married",
+            "count": 7235,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.205529,
+            "default_prevalence_ci95": [
+              0.196375,
+              0.214995
+            ],
+            "selection_rate": 0.255563,
+            "selection_rate_ci95": [
+              0.245644,
+              0.265742
+            ],
+            "precision": 0.468361,
+            "recall": 0.582381,
+            "recall_ci95": [
+              0.557134,
+              0.607203
+            ],
+            "fpr": 0.171016,
+            "fpr_ci95": [
+              0.161503,
+              0.180969
+            ],
+            "fnr": 0.417619,
+            "accuracy": 0.7783
+          },
+          {
+            "group": "Single",
+            "count": 5619,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.19612,
+            "default_prevalence_ci95": [
+              0.185948,
+              0.206708
+            ],
+            "selection_rate": 0.255561,
+            "selection_rate_ci95": [
+              0.244327,
+              0.26713
+            ],
+            "precision": 0.446379,
+            "recall": 0.58167,
+            "recall_ci95": [
+              0.552311,
+              0.610461
+            ],
+            "fpr": 0.176002,
+            "fpr_ci95": [
+              0.165173,
+              0.187381
+            ],
+            "fnr": 0.41833,
+            "accuracy": 0.776473
+          },
+          {
+            "group": "Divorced",
+            "count": 1500,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.207333,
+            "default_prevalence_ci95": [
+              0.187578,
+              0.228584
+            ],
+            "selection_rate": 0.258667,
+            "selection_rate_ci95": [
+              0.237142,
+              0.281424
+            ],
+            "precision": 0.471649,
+            "recall": 0.588424,
+            "recall_ci95": [
+              0.532976,
+              0.641715
+            ],
+            "fpr": 0.172414,
+            "fpr_ci95": [
+              0.152007,
+              0.194931
+            ],
+            "fnr": 0.411576,
+            "accuracy": 0.778
+          },
+          {
+            "group": "Widowed",
+            "count": 646,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.19969,
+            "default_prevalence_ci95": [
+              0.170678,
+              0.232253
+            ],
+            "selection_rate": 0.280186,
+            "selection_rate_ci95": [
+              0.246932,
+              0.316038
+            ],
+            "precision": 0.430939,
+            "recall": 0.604651,
+            "recall_ci95": [
+              0.518427,
+              0.684823
+            ],
+            "fpr": 0.199226,
+            "fpr_ci95": [
+              0.167071,
+              0.235819
+            ],
+            "fnr": 0.395349,
+            "accuracy": 0.76161
+          }
+        ],
+        "disparity_summary": {
+          "reference_group_largest": "Married",
+          "min_selection_group": "Single",
+          "max_selection_group": "Widowed",
+          "eligible_groups": 4,
+          "selection_rate_diff": 0.024625,
+          "demographic_parity_ratio": 0.912112,
+          "parity_ratio_definition": "min_selection_rate / max_selection_rate across eligible groups (n >= min_group_size, excluding Missing)",
+          "tpr_diff": 0.022981,
+          "fpr_diff": 0.02821
+        }
+      },
+      "region": {
+        "groups": [
+          {
+            "group": "North",
+            "count": 3362,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.207317,
+            "default_prevalence_ci95": [
+              0.193952,
+              0.22135
+            ],
+            "selection_rate": 0.25461,
+            "selection_rate_ci95": [
+              0.24017,
+              0.26961
+            ],
+            "precision": 0.48715,
+            "recall": 0.598278,
+            "recall_ci95": [
+              0.56144,
+              0.634039
+            ],
+            "fpr": 0.164728,
+            "fpr_ci95": [
+              0.151129,
+              0.179292
+            ],
+            "fnr": 0.401722,
+            "accuracy": 0.786139
+          },
+          {
+            "group": "South",
+            "count": 3267,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.201408,
+            "default_prevalence_ci95": [
+              0.18801,
+              0.215507
+            ],
+            "selection_rate": 0.263238,
+            "selection_rate_ci95": [
+              0.248422,
+              0.278611
+            ],
+            "precision": 0.445349,
+            "recall": 0.582067,
+            "recall_ci95": [
+              0.544011,
+              0.61917
+            ],
+            "fpr": 0.182829,
+            "fpr_ci95": [
+              0.168467,
+              0.198123
+            ],
+            "fnr": 0.417933,
+            "accuracy": 0.769819
+          },
+          {
+            "group": "East",
+            "count": 2994,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.194055,
+            "default_prevalence_ci95": [
+              0.180285,
+              0.208609
+            ],
+            "selection_rate": 0.255177,
+            "selection_rate_ci95": [
+              0.239882,
+              0.2711
+            ],
+            "precision": 0.437173,
+            "recall": 0.574871,
+            "recall_ci95": [
+              0.53431,
+              0.614448
+            ],
+            "fpr": 0.178201,
+            "fpr_ci95": [
+              0.163448,
+              0.193978
+            ],
+            "fnr": 0.425129,
+            "accuracy": 0.773881
+          },
+          {
+            "group": "West",
+            "count": 2976,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.204301,
+            "default_prevalence_ci95": [
+              0.190201,
+              0.219164
+            ],
+            "selection_rate": 0.254368,
+            "selection_rate_ci95": [
+              0.239045,
+              0.270325
+            ],
+            "precision": 0.478203,
+            "recall": 0.595395,
+            "recall_ci95": [
+              0.5559,
+              0.633691
+            ],
+            "fpr": 0.166807,
+            "fpr_ci95": [
+              0.152334,
+              0.18236
+            ],
+            "fnr": 0.404605,
+            "accuracy": 0.78461
+          },
+          {
+            "group": "Central",
+            "count": 2401,
+            "meets_min_group_size": true,
+            "default_prevalence": 0.201999,
+            "default_prevalence_ci95": [
+              0.186422,
+              0.218529
+            ],
+            "selection_rate": 0.256976,
+            "selection_rate_ci95": [
+              0.239896,
+              0.274833
+            ],
+            "precision": 0.440843,
+            "recall": 0.560825,
+            "recall_ci95": [
+              0.51635,
+              0.604344
+            ],
+            "fpr": 0.180063,
+            "fpr_ci95": [
+              0.163503,
+              0.197902
+            ],
+            "fnr": 0.439175,
+            "accuracy": 0.767597
+          }
+        ],
+        "disparity_summary": {
+          "reference_group_largest": "North",
+          "min_selection_group": "West",
+          "max_selection_group": "South",
+          "eligible_groups": 5,
+          "selection_rate_diff": 0.00887,
+          "demographic_parity_ratio": 0.966304,
+          "parity_ratio_definition": "min_selection_rate / max_selection_rate across eligible groups (n >= min_group_size, excluding Missing)",
+          "tpr_diff": 0.037453,
+          "fpr_diff": 0.018101
+        }
+      }
+    }
+  }
+}
