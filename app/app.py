@@ -188,7 +188,7 @@ if page == "Overview":
             color_discrete_sequence=["#0f766e"]
         )
         fig.update_layout(height=340, margin=dict(l=0, r=10, t=10, b=10), plot_bgcolor="white", paper_bgcolor="white")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     with right, st.container(border=True):
         st.subheader("Portfolio Baseline")
@@ -314,7 +314,7 @@ elif page == "Assess customer":
                 auto_history,
                 hide_index=True,
                 disabled=["Month"],
-                use_container_width=True,
+                width="stretch",
                 key="history_editor",
                 column_config={
                     "Bill Amount": st.column_config.NumberColumn(min_value=0.0),
@@ -435,7 +435,7 @@ elif page == "Batch scoring":
         m3.metric("Portfolio Default Rate", f"{(summary['flagged_rows'] / summary['rows']):.1%}")
         m4.metric("Mean Portfolio Probability", f"{summary['mean_probability']:.1%}")
         
-        st.dataframe(results, hide_index=True, use_container_width=True)
+        st.dataframe(results, hide_index=True, width="stretch")
         st.download_button("Download Scored Results (CSV)", safe_csv(results), "scored_portfolio_results.csv", "text/csv")
 
 # -------------------------------------------------------------
@@ -456,7 +456,7 @@ else:
             index=["Actual: No Default", "Actual: Default"],
             columns=["Predicted: No Default", "Predicted: Default"]
         )
-        st.dataframe(cm_df, use_container_width=True)
+        st.dataframe(cm_df, width="stretch")
         
     with c_right, st.container(border=True):
         st.subheader("Probability Calibration Curve")
@@ -465,7 +465,7 @@ else:
         fig_cal.add_scatter(x=[0, 1], y=[0, 1], mode="lines", name="Ideal Calibration", line=dict(dash="dash", color="#94a3b8"))
         fig_cal.add_scatter(x=calib["predicted"], y=calib["observed"], mode="lines+markers", name="Model Estimate", line=dict(color="#0f766e", width=2))
         fig_cal.update_layout(height=260, margin=dict(l=10, r=10, t=10, b=10), xaxis_title="Predicted Probability", yaxis_title="Empirical Default Rate")
-        st.plotly_chart(fig_cal, use_container_width=True)
+        st.plotly_chart(fig_cal, width="stretch")
 
     st.subheader("Decision Cutoff Trade-off Analysis")
     threshold_data = pd.DataFrame(meta["validation_thresholds"])
@@ -477,7 +477,7 @@ else:
         color_discrete_map={"accuracy": "#0f766e", "precision": "#2563eb", "recall": "#d97706", "f1": "#dc2626"}
     )
     fig_thresh.update_layout(height=320, plot_bgcolor="white", paper_bgcolor="white")
-    st.plotly_chart(fig_thresh, use_container_width=True)
+    st.plotly_chart(fig_thresh, width="stretch")
 
     with st.expander("Model Specifications & Architecture", expanded=False):
         st.write(f"• **Algorithm Architecture:** {meta['model_name']} ({meta.get('feature_set', 'A')} Feature Set)")

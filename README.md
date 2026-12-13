@@ -5,6 +5,10 @@ An end-to-end credit card default prediction and risk analytics platform built w
 > [!NOTE]
 > **Synthetic Data Disclosure:** This project is trained and evaluated entirely on **LLM-pipeline-generated synthetic financial customer data** (100,000 simulated borrower profiles; no real-world credit bureau dataset was used). Metrics and subgroup audits demonstrate pipeline engineering and modeling methodology and do **not** establish real-world credit-risk performance or regulatory fairness.
 
+## Live Demo
+
+- **Streamlit Community Cloud:** *Live demo URL pending deployment* (entrypoint: `app/app.py` on `main`).
+
 ---
 
 ## Table of Contents
@@ -58,7 +62,7 @@ Credit card issuers need reliable, auditable risk-scoring workflows to flag acco
 | **Testing** | `pytest==9.2.0` (`streamlit.testing.v1.AppTest`) |
 | **Local Event Store** | Python `sqlite3` (aggregate-only operational metrics) |
 
-Full pinned runtime dependencies are in [requirements-runtime.txt](requirements-runtime.txt), test dependencies in [requirements-dev.txt](requirements-dev.txt), and exploratory notebook dependencies in [requirements.txt](requirements.txt).
+Full pinned runtime dependencies are in [requirements-runtime.txt](requirements-runtime.txt) (referenced by [requirements.txt](requirements.txt) for cloud deployment), test dependencies in [requirements-dev.txt](requirements-dev.txt), and exploratory notebook dependencies in [requirements-notebooks.txt](requirements-notebooks.txt).
 
 ---
 
@@ -141,6 +145,12 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app/app.py
 ```
 
+### Option 3: Deploy on Streamlit Community Cloud
+
+1. Connect the GitHub repository (`prathamesh9164/CreditGuard-AI`) in [Streamlit Community Cloud](https://share.streamlit.io/).
+2. Set **Branch** to `main` and **Main file path** to `app/app.py`.
+3. Streamlit Community Cloud reads `.python-version` (`3.11`), `.streamlit/config.toml`, and `requirements.txt` (`-r requirements-runtime.txt`) automatically, loading the tracked `models/creditguard_model.joblib` on startup.
+
 ### Batch CLI Scoring
 
 ```powershell
@@ -217,10 +227,12 @@ CreditGuard-AI/
 │   └── *.pdf                       # Project reference documents
 ├── examples/
 │   └── sample_customers.csv        # 10-row sample CSV template for batch scoring
+├── .python-version                 # Pinned Python 3.11 for cloud builders
 ├── .streamlit/config.toml          # Streamlit theme & upload limits
+├── requirements.txt                # Cloud entrypoint (-r requirements-runtime.txt)
 ├── requirements-runtime.txt        # Pinned runtime & training dependencies
 ├── requirements-dev.txt            # Runtime + pytest
-├── requirements.txt                # Full notebook dependencies
+├── requirements-notebooks.txt      # Exploratory notebook dependencies
 ├── pytest.ini                      # Pytest configuration
 └── run.ps1                         # Windows setup & launch script
 ```
