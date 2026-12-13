@@ -1,0 +1,428 @@
+{
+  "audit_version": "1.0.0",
+  "created_at": "2026-12-10T09:22:05.037219+00:00",
+  "dataset_id": "creditguard_v2",
+  "experiment_run_id": "20261209T083303875620Z",
+  "model_artifact_sha256": "2b77066740716a0d79b029102676e76550b67cb20a07dfe2034037c1571d0483",
+  "split_manifest_sha256": "47ba619a3dc550524c6d8e17ec39531bd824475b784183fc0f81b213bcae3793",
+  "validation_csv_sha256": "f11fdf50ef73494780f506ebcad2c25005bdf167ad28cdcbb5acb6d122fab2c2",
+  "selected_model": "Logistic regression",
+  "feature_set": "A",
+  "selected_threshold": 0.2625714171960922,
+  "validation_rows": 15000,
+  "plots": [
+    "feature_importance.png",
+    "shap_summary.png",
+    "fairness_subgroups.png"
+  ],
+  "versions": {
+    "python": "3.11.8",
+    "sklearn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2",
+    "shap": "0.51.0"
+  },
+  "permutation_importance": [
+    {
+      "feature": "missed_payment_count_12m",
+      "importance_mean": 0.027226,
+      "importance_std": 0.004934
+    },
+    {
+      "feature": "credit_utilization",
+      "importance_mean": 0.026563,
+      "importance_std": 0.009784
+    },
+    {
+      "feature": "payment_amt_m3",
+      "importance_mean": 0.024472,
+      "importance_std": 0.004212
+    },
+    {
+      "feature": "payment_amt_m6",
+      "importance_mean": 0.022015,
+      "importance_std": 0.004527
+    },
+    {
+      "feature": "payment_amt_m1",
+      "importance_mean": 0.021904,
+      "importance_std": 0.003738
+    },
+    {
+      "feature": "payment_amt_m2",
+      "importance_mean": 0.021834,
+      "importance_std": 0.005233
+    },
+    {
+      "feature": "payment_amt_m4",
+      "importance_mean": 0.021009,
+      "importance_std": 0.004223
+    },
+    {
+      "feature": "payment_amt_m5",
+      "importance_mean": 0.020545,
+      "importance_std": 0.004033
+    },
+    {
+      "feature": "debt_to_income",
+      "importance_mean": 0.019553,
+      "importance_std": 0.004148
+    },
+    {
+      "feature": "monthly_income",
+      "importance_mean": 0.016534,
+      "importance_std": 0.002315
+    },
+    {
+      "feature": "delay_m5",
+      "importance_mean": 0.007835,
+      "importance_std": 0.0013
+    },
+    {
+      "feature": "delay_m6",
+      "importance_mean": 0.006886,
+      "importance_std": 0.002799
+    },
+    {
+      "feature": "delay_m3",
+      "importance_mean": 0.00659,
+      "importance_std": 0.001667
+    },
+    {
+      "feature": "credit_limit",
+      "importance_mean": 0.006233,
+      "importance_std": 0.002137
+    },
+    {
+      "feature": "credit_inquiries_6m",
+      "importance_mean": 0.006086,
+      "importance_std": 0.003474
+    },
+    {
+      "feature": "delay_m2",
+      "importance_mean": 0.005463,
+      "importance_std": 0.002464
+    },
+    {
+      "feature": "delay_m1",
+      "importance_mean": 0.000871,
+      "importance_std": 0.001469
+    },
+    {
+      "feature": "employment_type",
+      "importance_mean": 0.000204,
+      "importance_std": 0.00029
+    },
+    {
+      "feature": "num_active_loans",
+      "importance_mean": 3.7e-05,
+      "importance_std": 0.000113
+    },
+    {
+      "feature": "num_credit_cards",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "transactions_6m",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "cash_advance_6m",
+      "importance_mean": -1.9e-05,
+      "importance_std": 8.1e-05
+    },
+    {
+      "feature": "avg_monthly_spend",
+      "importance_mean": -9.2e-05,
+      "importance_std": 0.000379
+    },
+    {
+      "feature": "bill_amt_m5",
+      "importance_mean": -0.000322,
+      "importance_std": 0.003169
+    },
+    {
+      "feature": "bill_amt_m2",
+      "importance_mean": -0.000393,
+      "importance_std": 0.003236
+    },
+    {
+      "feature": "current_outstanding",
+      "importance_mean": -0.000564,
+      "importance_std": 0.001533
+    },
+    {
+      "feature": "bill_amt_m1",
+      "importance_mean": -0.000573,
+      "importance_std": 0.003257
+    },
+    {
+      "feature": "bill_amt_m3",
+      "importance_mean": -0.000604,
+      "importance_std": 0.002939
+    },
+    {
+      "feature": "bill_amt_m6",
+      "importance_mean": -0.000617,
+      "importance_std": 0.002776
+    },
+    {
+      "feature": "bill_amt_m4",
+      "importance_mean": -0.000651,
+      "importance_std": 0.002936
+    },
+    {
+      "feature": "delay_m4",
+      "importance_mean": -0.003006,
+      "importance_std": 0.002695
+    }
+  ],
+  "shap": {
+    "supported": true,
+    "method": "shap.PermutationExplainer (end-to-end calibrated pipeline)",
+    "background_rows": 40,
+    "evaluated_rows": 100,
+    "global_importance": [
+      {
+        "feature": "credit_utilization",
+        "mean_abs_shap": 0.033073
+      },
+      {
+        "feature": "missed_payment_count_12m",
+        "mean_abs_shap": 0.026074
+      },
+      {
+        "feature": "monthly_income",
+        "mean_abs_shap": 0.022112
+      },
+      {
+        "feature": "credit_limit",
+        "mean_abs_shap": 0.019946
+      },
+      {
+        "feature": "debt_to_income",
+        "mean_abs_shap": 0.019757
+      },
+      {
+        "feature": "payment_amt_m4",
+        "mean_abs_shap": 0.018322
+      },
+      {
+        "feature": "payment_amt_m2",
+        "mean_abs_shap": 0.016296
+      },
+      {
+        "feature": "payment_amt_m6",
+        "mean_abs_shap": 0.016108
+      },
+      {
+        "feature": "payment_amt_m3",
+        "mean_abs_shap": 0.015641
+      },
+      {
+        "feature": "payment_amt_m1",
+        "mean_abs_shap": 0.015286
+      },
+      {
+        "feature": "payment_amt_m5",
+        "mean_abs_shap": 0.014857
+      },
+      {
+        "feature": "bill_amt_m6",
+        "mean_abs_shap": 0.014321
+      },
+      {
+        "feature": "bill_amt_m1",
+        "mean_abs_shap": 0.014164
+      },
+      {
+        "feature": "bill_amt_m2",
+        "mean_abs_shap": 0.01385
+      },
+      {
+        "feature": "bill_amt_m3",
+        "mean_abs_shap": 0.013747
+      },
+      {
+        "feature": "bill_amt_m5",
+        "mean_abs_shap": 0.013738
+      },
+      {
+        "feature": "bill_amt_m4",
+        "mean_abs_shap": 0.013459
+      },
+      {
+        "feature": "credit_inquiries_6m",
+        "mean_abs_shap": 0.013203
+      },
+      {
+        "feature": "delay_m6",
+        "mean_abs_shap": 0.008455
+      },
+      {
+        "feature": "current_outstanding",
+        "mean_abs_shap": 0.007043
+      },
+      {
+        "feature": "delay_m2",
+        "mean_abs_shap": 0.006082
+      },
+      {
+        "feature": "delay_m3",
+        "mean_abs_shap": 0.005691
+      },
+      {
+        "feature": "delay_m4",
+        "mean_abs_shap": 0.005474
+      },
+      {
+        "feature": "delay_m1",
+        "mean_abs_shap": 0.004803
+      },
+      {
+        "feature": "delay_m5",
+        "mean_abs_shap": 0.004622
+      },
+      {
+        "feature": "avg_monthly_spend",
+        "mean_abs_shap": 0.001292
+      },
+      {
+        "feature": "cash_advance_6m",
+        "mean_abs_shap": 0.00085
+      },
+      {
+        "feature": "employment_type",
+        "mean_abs_shap": 0.000753
+      },
+      {
+        "feature": "num_active_loans",
+        "mean_abs_shap": 0.000376
+      },
+      {
+        "feature": "num_credit_cards",
+        "mean_abs_shap": 0.0
+      },
+      {
+        "feature": "transactions_6m",
+        "mean_abs_shap": 0.0
+      }
+    ],
+    "individual_examples": [
+      {
+        "profile": "low_risk_representative",
+        "predicted_pd": 0.022411,
+        "base_value": 0.1746,
+        "top_contributors": [
+          {
+            "feature": "monthly_income",
+            "value": 691746.1,
+            "shap_value": -0.327371
+          },
+          {
+            "feature": "credit_limit",
+            "value": 1500000.0,
+            "shap_value": 0.212024
+          },
+          {
+            "feature": "bill_amt_m3",
+            "value": 296552.35,
+            "shap_value": 0.042553
+          },
+          {
+            "feature": "payment_amt_m5",
+            "value": 331919.65,
+            "shap_value": -0.036573
+          },
+          {
+            "feature": "credit_utilization",
+            "value": 0.1274,
+            "shap_value": -0.031977
+          },
+          {
+            "feature": "payment_amt_m6",
+            "value": 298697.55,
+            "shap_value": -0.030882
+          }
+        ]
+      },
+      {
+        "profile": "median_risk_representative",
+        "predicted_pd": 0.128306,
+        "base_value": 0.1746,
+        "top_contributors": [
+          {
+            "feature": "delay_m3",
+            "value": 2.0,
+            "shap_value": 0.031441
+          },
+          {
+            "feature": "credit_utilization",
+            "value": 0.3153,
+            "shap_value": -0.020457
+          },
+          {
+            "feature": "credit_inquiries_6m",
+            "value": 0.0,
+            "shap_value": -0.014675
+          },
+          {
+            "feature": "monthly_income",
+            "value": 72162.26,
+            "shap_value": -0.012697
+          },
+          {
+            "feature": "payment_amt_m3",
+            "value": 49500.79,
+            "shap_value": -0.011892
+          },
+          {
+            "feature": "debt_to_income",
+            "value": 0.3247,
+            "shap_value": 0.011252
+          }
+        ]
+      },
+      {
+        "profile": "high_risk_representative",
+        "predicted_pd": 0.962805,
+        "base_value": 0.1746,
+        "top_contributors": [
+          {
+            "feature": "credit_utilization",
+            "value": 0.9226,
+            "shap_value": 0.128753
+          },
+          {
+            "feature": "missed_payment_count_12m",
+            "value": 6.0,
+            "shap_value": 0.127416
+          },
+          {
+            "feature": "debt_to_income",
+            "value": 0.6001,
+            "shap_value": 0.096721
+          },
+          {
+            "feature": "delay_m4",
+            "value": 3.0,
+            "shap_value": 0.085289
+          },
+          {
+            "feature": "delay_m5",
+            "value": 3.0,
+            "shap_value": 0.07314
+          },
+          {
+            "feature": "delay_m2",
+            "value": 3.0,
+            "shap_value": 0.059451
+          }
+        ]
+      }
+    ]
+  }
+}

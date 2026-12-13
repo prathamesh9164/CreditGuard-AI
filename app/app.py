@@ -104,7 +104,7 @@ except Exception:
     st.stop()
 
 meta = artifact["metadata"]
-threshold_default = float(meta.get("threshold", 0.48))
+threshold_default = float(meta.get("threshold", 0.2626))
 
 # Sidebar Navigation
 with st.sidebar:
@@ -159,7 +159,8 @@ def threshold_control(key):
     if use_custom:
         return st.slider("Probability Cutoff", 0.10, 0.90, threshold_default, 0.01, key=key,
                          help="Scores at or above this threshold will be flagged as High Default Risk.")
-    st.caption(f"Default operating threshold: **{threshold_default:.1%}** (Optimized for maximum prediction accuracy)")
+    policy = meta.get("threshold_policy", "Selected on validation data")
+    st.caption(f"Default operating threshold: **{threshold_default:.1%}** ({policy})")
     return threshold_default
 
 
@@ -370,19 +371,23 @@ elif page == "Assess customer":
         col_res1, col_res2, col_res3 = st.columns(3)
         col_res1.metric("Probability of Default (PD)", f"{prob:.1%}")
         
-        # Risk Category Assessment
-        if prob < 0.25:
-            risk_label = "Low Risk (Approved)"
+        # Binary classification flag uses the selected cutoff; tier badges are presentation-only
+        if prob < 0.15:
+            risk_label = "Low Risk (Below Cutoff)"
             badge_html = f'<span class="badge-low">{risk_label}</span>'
-        elif prob < threshold:
-            risk_label = "Moderate Risk (Standard Review)"
+        elif prob < float(row.threshold):
+            risk_label = "Moderate Risk (Below Cutoff)"
             badge_html = f'<span class="badge-mid">{risk_label}</span>'
         else:
-            risk_label = "High Risk (Review Flagged)"
+            risk_label = "High Risk (Above Cutoff)"
             badge_html = f'<span class="badge-high">{risk_label}</span>'
-            
+
         col_res2.markdown(f"**Risk Classification**<br>{badge_html}", unsafe_allow_html=True)
         col_res3.metric("Decision Cutoff Applied", f"{row.threshold:.1%}")
+        st.caption(
+            f"Classification flag: **{row.review_flag}** at **{row.threshold:.1%}** cutoff. "
+            "Tier labels are presentation-only and not calibrated business credit policies."
+        )
         
         # Profile Key Summary
         derived = FeatureEngineer().transform(input_df).iloc[0]
@@ -438,7 +443,7 @@ elif page == "Batch scoring":
 # -------------------------------------------------------------
 else:
     st.title("Model Evidence & Performance Analytics")
-    st.markdown("Comprehensive validation and performance audit on the holdout test dataset (14,963 customers).")
+    st.markdown(f"Comprehensive validation and performance audit on the holdout test dataset ({meta['test']['rows']:,} customers).")
     
     st.subheader("Primary Performance Metrics")
     metric_cards(meta["test"])
@@ -476,6 +481,6 @@ else:
 
     with st.expander("Model Specifications & Architecture", expanded=False):
         st.write(f"• **Algorithm Architecture:** {meta['model_name']} ({meta.get('feature_set', 'A')} Feature Set)")
-        st.write(f"• **Optimized Decision Cutoff:** {meta.get('threshold', 0.48):.2f}")
+        st.write(f"• **Optimized Decision Cutoff:** {meta.get('threshold', 0.2626):.4f}")
         st.write(f"• **Probability Calibration:** {meta.get('calibration_method', 'Sigmoid Scaling')}")
         st.write(f"• **Input Data Fields:** {', '.join(RAW_FEATURES)}")

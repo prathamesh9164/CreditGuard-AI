@@ -357,49 +357,42 @@ def test_split_invalid_source_rejected(tmp_path):
 # Isolated Experimental Training Tests (Phase 2E)
 # ----------------------------------------------------------------------
 
-from src.experiment_v2 import evaluate_extended, run_experiment
+from src.evaluation import evaluate
+from src.train import read_splits, run as run_train
 
 
-def test_experiment_v2_isolated_run_and_artifacts(tmp_path):
+def test_train_isolated_run_and_artifacts(tmp_path):
     csv_path = tmp_path / "v2_small.csv"
     df, _, _ = generate_synthetic_dataset(rows=300, seed=42)
     df.to_csv(csv_path, index=False)
     splits_dir, _, _ = split_dataset(csv_path, output_dir=tmp_path / "splits", seed=42)
 
-    exp_root = tmp_path / "experiments"
-    run_dir, meta = run_experiment(splits_dir=splits_dir, output_root=exp_root, threshold_strategy="f1", seed=42)
+    out_dir = tmp_path / "out"
+    meta = run_train(data_dir=splits_dir, output_dir=out_dir, threshold_strategy="f1")
 
-    assert run_dir.parent == exp_root
-    assert meta["experimental"] is True
-    assert meta["deployed_to_production"] is False
-    for fname in [
-        "experimental_model.joblib",
-        "experiment_metadata.json",
-        "candidate_comparison.csv",
-        "cross_validation.csv",
-        "evaluation_report.json",
-        "evaluation_report.md",
-    ]:
-        assert (run_dir / fname).exists(), f"Missing {fname}"
+    assert (out_dir / "models" / "creditguard_model.joblib").exists()
+    assert (out_dir / "models" / "model_metadata.json").exists()
+    assert (out_dir / "reports" / "MODEL_CARD.md").exists()
+    assert (out_dir / "reports" / "latest_run.json").exists()
 
     required_metrics = {
         "accuracy", "precision", "recall", "f1", "mcc",
         "roc_auc", "average_precision", "brier_score", "log_loss", "confusion_matrix",
     }
     for split_name in ["train", "validation", "test"]:
-        assert required_metrics <= set(meta["metrics"][split_name].keys())
+        assert required_metrics <= set(meta[split_name].keys())
 
 
-def test_experiment_v2_defers_test_split_load_until_after_selection(tmp_path, monkeypatch):
+def test_train_defers_test_split_load_until_after_selection(tmp_path, monkeypatch):
     csv_path = tmp_path / "v2_small.csv"
     df, _, _ = generate_synthetic_dataset(rows=240, seed=11)
     df.to_csv(csv_path, index=False)
     splits_dir, _, _ = split_dataset(csv_path, output_dir=tmp_path / "splits", seed=11)
 
     events = []
-    import src.experiment_v2 as exp_mod
-    orig_load = exp_mod._load_single_split
-    orig_thresh = exp_mod.choose_threshold
+    import src.train as train_mod
+    orig_load = train_mod.read_single_split
+    orig_thresh = train_mod.choose_threshold
 
     def tracked_load(path):
         events.append(("load", path.name))
@@ -409,47 +402,49 @@ def test_experiment_v2_defers_test_split_load_until_after_selection(tmp_path, mo
         events.append(("choose_threshold", None))
         return orig_thresh(*args, **kwargs)
 
-    monkeypatch.setattr(exp_mod, "_load_single_split", tracked_load)
-    monkeypatch.setattr(exp_mod, "choose_threshold", tracked_thresh)
+    monkeypatch.setattr(train_mod, "read_single_split", tracked_load)
+    monkeypatch.setattr(train_mod, "choose_threshold", tracked_thresh)
 
-    run_experiment(splits_dir=splits_dir, output_root=tmp_path / "exp", seed=11)
+    run_train(data_dir=splits_dir, output_dir=tmp_path / "out", threshold_strategy="f1")
     test_load_idx = [i for i, e in enumerate(events) if e == ("load", "test_raw.csv")][0]
     last_thresh_idx = max(i for i, e in enumerate(events) if e[0] == "choose_threshold")
     assert test_load_idx > last_thresh_idx
 
 
-def test_evaluate_extended_includes_mcc_and_log_loss():
+def test_evaluate_includes_mcc_and_log_loss():
     y = [0, 0, 1, 1]
     p = [0.1, 0.2, 0.8, 0.9]
-    m = evaluate_extended(y, p, 0.5)
+    m = evaluate(y, p, 0.5)
     assert m["mcc"] == pytest.approx(1.0)
     assert m["log_loss"] > 0.0
 
 
 # ----------------------------------------------------------------------
-# Explainability and Fairness Audit Tests (Phase 2F)
+# Explainability and Fairness Audit Tests
 # ----------------------------------------------------------------------
 
-from src.audit_v2 import compute_fairness_audit, run_audit
+from src.audit import compute_fairness_audit, run_audit
 
 
-def test_audit_v2_outputs_and_artifact_isolation(tmp_path):
+def test_audit_outputs_and_artifact_isolation(tmp_path):
     csv_path = tmp_path / "v2_small.csv"
     df, _, _ = generate_synthetic_dataset(rows=240, seed=42)
     df.to_csv(csv_path, index=False)
     splits_dir, _, _ = split_dataset(csv_path, output_dir=tmp_path / "splits", seed=42)
-    run_dir, _ = run_experiment(splits_dir=splits_dir, output_root=tmp_path / "exp", seed=42)
+    out_dir = tmp_path / "out"
+    run_train(data_dir=splits_dir, output_dir=out_dir, threshold_strategy="f1")
 
-    model_sha_before = hashlib.sha256((run_dir / "experimental_model.joblib").read_bytes()).hexdigest()
+    model_path = out_dir / "models" / "creditguard_model.joblib"
+    model_sha_before = hashlib.sha256(model_path.read_bytes()).hexdigest()
     audit_dir = tmp_path / "audit"
     exp_r, fair_r = run_audit(
-        experiment_dir=run_dir,
+        model_path=model_path,
         validation_csv=splits_dir / "validation_raw.csv",
         audit_dir=audit_dir,
         min_group_size=10,
         seed=42,
     )
-    model_sha_after = hashlib.sha256((run_dir / "experimental_model.joblib").read_bytes()).hexdigest()
+    model_sha_after = hashlib.sha256(model_path.read_bytes()).hexdigest()
     assert model_sha_before == model_sha_after
 
     for fname in [

@@ -1,9 +1,9 @@
 # CreditGuard AI
 
-An end-to-end credit card default prediction and risk analytics platform built with Python, scikit-learn, XGBoost, and Streamlit. It covers reproducible training, cross-validated hyperparameter tuning, threshold optimization, batch CLI scoring, aggregate monitoring, and an interactive four-page web dashboard.
+An end-to-end credit card default prediction and risk analytics platform built with Python, scikit-learn, XGBoost, and Streamlit. It covers deterministic synthetic data generation, quality validation, stratified splitting, cross-validated model training, explainability/fairness auditing, batch CLI scoring, aggregate monitoring, and an interactive four-page web dashboard.
 
 > [!NOTE]
-> **Synthetic Data Disclosure:** This project is trained and evaluated entirely on **LLM-generated synthetic financial customer data** (100,000 simulated borrower profiles; no real-world credit bureau dataset was used). Metrics reported here demonstrate pipeline engineering and modeling methodology and do **not** establish real-world credit-risk performance.
+> **Synthetic Data Disclosure:** This project is trained and evaluated entirely on **LLM-pipeline-generated synthetic financial customer data** (100,000 simulated borrower profiles; no real-world credit bureau dataset was used). Metrics and subgroup audits demonstrate pipeline engineering and modeling methodology and do **not** establish real-world credit-risk performance or regulatory fairness.
 
 ---
 
@@ -29,20 +29,21 @@ Credit card issuers need reliable, auditable risk-scoring workflows to flag acco
 
 **Project objectives:**
 1. Enforce strict schema validation and leak-free feature engineering inside a single serializable `scikit-learn` `Pipeline`.
-2. Benchmark multiple algorithm families and feature sets using reproducible training-only cross-validation and validation-only model/threshold selection.
+2. Benchmark multiple algorithm families and feature sets using reproducible training-only cross-validation and validation-only model, calibration, and threshold selection.
 3. Deliver both an interactive analyst dashboard (individual and batch scoring) and a scriptable batch CLI with input/output safety guards.
-4. Maintain automated unit and UI tests alongside versioned run metadata and a transparent model card.
+4. Maintain automated unit, UI, and data-pipeline tests alongside versioned run metadata, a transparent model card, and explainability/fairness audits.
 
 ---
 
 ## Implemented Features
 
-- **Individual Customer Risk Assessment (`app/app.py`):** Four one-click applicant presets (`Custom`, `Prime`, `Near-Prime`, `Subprime`), six core financial/delinquency inputs with auto-computed credit utilization, an optional expandable 6-month history editor, risk tier badges (`Low`, `Moderate`, `High`), and CSV export.
+- **Individual Customer Risk Assessment (`app/app.py`):** Four one-click applicant presets (`Custom`, `Prime`, `Near-Prime`, `Subprime`), six core financial/delinquency inputs with auto-computed credit utilization, an optional expandable 6-month history editor, presentation-only risk tier badges alongside the binary cutoff flag, and CSV export.
 - **Portfolio Batch Scoring (`app/app.py` & `src/predict.py`):** Upload UTF-8 CSVs (up to 10 MB / 10,000 rows in the UI, or unlimited via CLI), customize the probability cutoff, inspect per-row missingness and out-of-training-range indicators, and download scored results.
 - **Model Evidence Dashboard (`app/app.py`):** Visualizes holdout test KPIs, top permutation-importance drivers, confusion matrix, 10-bin calibration curve, and validation threshold trade-offs.
-- **Reproducible Training & Tuning (`src/train.py`):** Compares 10 baseline pipelines (5 algorithms × 2 feature sets), tunes the top 3 candidates via 3-fold `StratifiedKFold` `GridSearchCV`, evaluates sigmoid calibration, selects the threshold on validation data, and saves versioned run artifacts.
-- **Safety & Privacy Controls (`src/preprocessing.py`, `src/predict.py`):** Rejects malformed/negative/fractional-count inputs, recomputes derived ratios server-side so callers cannot spoof engineered features, escapes CSV formula-injection prefixes (`safe_csv`), and logs only aggregate operational metrics (no PII or individual scores) to SQLite alongside Population Stability Index (PSI) checks for batches ≥ 100 rows.
-- **Automated Test Suite (`tests/`):** 50 tests covering feature engineering, input validation, leak-free inference, serialization consistency, CSV escaping, aggregate logging, Streamlit UI flows, and the V2 synthetic data/audit pipeline.
+- **Reproducible Training & Tuning (`src/train.py`):** Compares 10 baseline pipelines (5 algorithms × 2 feature sets), tunes the top 3 candidates via 3-fold `StratifiedKFold` `GridSearchCV`, evaluates sigmoid calibration, selects the threshold on validation data, and evaluates once on the holdout test split.
+- **Synthetic Data, Validation & Audit Pipeline (`src/data_gen.py`, `src/data_validate.py`, `src/split_data.py`, `src/audit.py`):** Deterministic seeded data generation, schema/consistency/dominance validation, stratified 70/15/15 splitting with SHA-256 manifests, SHAP/permutation explainability, and subgroup fairness auditing with 95% Wilson confidence intervals.
+- **Safety & Privacy Controls (`src/preprocessing.py`, `src/predict.py`):** Rejects malformed/negative/fractional-count inputs, recomputes derived ratios server-side, escapes CSV formula-injection prefixes (`safe_csv`), and logs only aggregate operational metrics (no PII or individual scores) to SQLite alongside Population Stability Index (PSI) checks for batches ≥ 100 rows.
+- **Automated Test Suite (`tests/`):** 50 tests covering feature engineering, input validation, leak-free inference, serialization consistency, CSV escaping, aggregate logging, Streamlit UI flows, and the synthetic data/audit pipeline.
 
 ---
 
@@ -67,72 +68,56 @@ Full pinned runtime dependencies are in [requirements-runtime.txt](requirements-
 flowchart LR
     INPUT["Raw Customer Input\n(31 Features via UI or CSV)"] --> VAL["validate_inputs()\nSchema & Range Checks"]
     VAL --> FE["FeatureEngineer\n11 Derived Ratios & Delay Stats"]
-    FE --> CT["ColumnTransformer\nMedian/Mode Imputer + OneHotEncoder"]
-    CT --> CLF["XGBClassifier\n(Feature Set B, T = 0.59)"]
+    FE --> CT["ColumnTransformer\nImputer + Scaler + OneHotEncoder"]
+    CT --> CLF["Calibrated LogisticRegression\n(Feature Set A, T = 0.2626)"]
     CLF --> OUT["PD Score, Review Flag &\nsafe_csv() Export"]
     CLF --> MON["Aggregate SQLite Log &\nPSI Drift Check (>=100 rows)"]
 ```
 
-For the full training + inference architecture diagram and module-by-module design, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For the isolated **CreditGuard V2** experimental synthetic data, training, explainability, and fairness audit pipeline, see [docs/V2_PIPELINE.md](docs/V2_PIPELINE.md).
+For the full system architecture diagram and end-to-end synthetic data/audit workflow, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DATA_AND_AUDIT_PIPELINE.md](docs/DATA_AND_AUDIT_PIPELINE.md).
 
 ---
 
 ## Machine Learning Workflow
 
-1. **Synthetic Dataset & Partitions:**
-   - Raw dataset: 100,000 synthetic borrower profiles → **99,750** after removing 250 exact duplicates.
-   - Stratified 70 / 15 / 15 splits: **69,825** train / **14,962** validation / **14,963** test (`~19.60%` default rate across all splits).
-   - `read_splits()` enforces unique `customer_id`s and verifies zero ID overlap across partitions.
+1. **Synthetic Dataset & Partitions (`src/data_gen.py`, `src/split_data.py`):**
+   - 100,000 synthetic borrower profiles (`42` raw columns, multi-factor logistic target model).
+   - Stratified 70 / 15 / 15 splits: **70,000** train / **15,000** validation / **15,000** test (`20.19%` default prevalence) with verified zero `customer_id` overlap.
 2. **Preprocessing & Feature Engineering (`src/preprocessing.py`):**
-   - Stateless `FeatureEngineer` recomputes 11 domain features from the 31 raw inputs (repayment delay counts/mean/max/std, `payment_coverage_ratio`, `payment_to_income_ratio`, `payment_coefficient_variation`, `outstanding_to_income_ratio`, `credit_inquiry_intensity`, `bill_std`, `payment_std`).
+   - Stateless `FeatureEngineer` recomputes 11 domain features from the 31 `RAW_FEATURES`.
    - Numeric branch applies `SimpleImputer(strategy="median", add_indicator=True)` (plus `StandardScaler` for Logistic Regression); categorical branch applies `SimpleImputer(strategy="most_frequent")` and `OneHotEncoder(handle_unknown="ignore")`.
 3. **Feature Selection & Model Comparison (`src/train.py`):**
    - Evaluates 5 model families (`Logistic regression`, `Decision tree`, `Random forest`, `XGBoost`, `LightGBM`) across **Feature Set A** (15 features) and **Feature Set B** (25 features).
    - Tunes the **top 3** baseline candidates by validation Average Precision (AP) using 3-fold `StratifiedKFold` `GridSearchCV` strictly inside the training split.
 4. **Calibration & Threshold Selection (`src/train.py`, `src/evaluation.py`):**
-   - Compares 3-fold training-fold sigmoid calibration (`CalibratedClassifierCV`) against raw probabilities using **validation Brier score** (`0.1205` raw vs `0.1219` sigmoid → uncalibrated model retained).
-   - Selects the default operating threshold on **validation data** maximizing overall accuracy (`T = 0.59`, beating the `80.40%` majority-class baseline; `--threshold-strategy f1` is also supported).
-5. **Final Test Evaluation & Interpretability:**
-   - Evaluates once on the 14,963-row holdout test partition after all model, calibration, and threshold decisions are locked.
-   - Computes global raw-feature permutation importance on validation data (`n_repeats=5`).
+   - Compares 3-fold training-fold sigmoid calibration (`CalibratedClassifierCV`) against raw probabilities using **validation Brier score** (`0.130339` sigmoid vs `0.130343` raw → sigmoid-calibrated model selected).
+   - Selects the default operating threshold on **validation data** maximizing F1 (`T = 0.2626`; `--threshold-strategy accuracy` is also supported).
+5. **Final Test Evaluation & Auditing (`src/train.py`, `src/audit.py`):**
+   - Evaluates once on the 15,000-row holdout test partition after all model, calibration, and threshold decisions are locked.
+   - Audits global permutation importance, end-to-end SHAP explanations, and subgroup fairness metrics on validation data (`reports/audit/`).
 
 ---
 
 ## Model Performance
 
-All metrics below are taken directly from [models/model_metadata.json](models/model_metadata.json), [reports/MODEL_CARD.md](reports/MODEL_CARD.md), and [reports/runs/20261208T085147514985Z/model_comparison.csv](reports/runs/20261208T085147514985Z/model_comparison.csv) (run `20261208T085147514985Z`).
+All metrics below are taken directly from [models/model_metadata.json](models/model_metadata.json) and [reports/MODEL_CARD.md](reports/MODEL_CARD.md) (run `20261209T083303875620Z`).
 
-### Champion Model: Validation vs. Holdout Test (`XGBoost`, Feature Set B, `T = 0.59`)
+### Canonical Model: Validation vs. Holdout Test (`Logistic regression`, Feature Set A, `CalibratedClassifierCV`, `T = 0.2626`)
 
-| Metric | Validation (`n = 14,962`) | Holdout Test (`n = 14,963`) |
+| Metric | Validation (`n = 15,000`) | Holdout Test (`n = 15,000`) |
 |---|---|---|
-| **Accuracy** | 83.80% | **84.05%** (`84.29%` at `T = 0.50`) |
-| **Precision** | 70.96% | **74.20%** |
-| **Recall** | 29.33% | **28.55%** |
-| **F1 Score** | 0.4151 | **0.4123** |
-| **ROC-AUC** | 0.8033 | **0.7943** |
-| **Average Precision (AP)** | 0.5558 | **0.5670** |
-| **Brier Score** | 0.1205 | **0.1198** |
+| **Accuracy** | 77.69% | **77.66%** |
+| **Precision** | 45.87% | **45.91%** |
+| **Recall** | 58.37% | **59.69%** |
+| **F1 Score** | 0.5137 | **0.5190** |
+| **MCC** | 0.3762 | **0.3822** |
+| **ROC-AUC** | 0.7805 | **0.7892** |
+| **Average Precision (AP)** | 0.5099 | **0.5254** |
+| **Brier Score** | 0.1303 | **0.1278** |
+| **Log Loss** | 0.4148 | **0.4083** |
 
-- **Best CV Parameters:** `max_depth=3`, `reg_lambda=5.0` (3-fold training CV AP: `0.5541`).
-- **Alternative Threshold Policy (Validation-Derived):** At the F1-optimal cutoff (`T = 0.2414`), test recall increases to **60.37%** (`F1 = 0.5305`).
-
-### Baseline Model Comparison (Validation Set at `T = 0.50`, Before Tuning)
-
-| Model | Feature Set | Val AP | Val ROC-AUC | Val Accuracy | Train–Val AP Gap |
-|---|---|---|---|---|---|
-| Logistic regression | A | 0.5547 | 0.8040 | 83.67% | 0.0017 |
-| **XGBoost** | **B** | **0.5546** | **0.8026** | **83.79%** | **0.0345** |
-| Logistic regression | B | 0.5543 | 0.8035 | 83.66% | 0.0022 |
-| XGBoost | A | 0.5536 | 0.8025 | 83.76% | 0.0305 |
-| LightGBM | B | 0.5534 | 0.8020 | 83.74% | 0.0466 |
-| LightGBM | A | 0.5530 | 0.8021 | 83.78% | 0.0420 |
-| Random forest | A | 0.5382 | 0.8000 | 78.83% | 0.0854 |
-| Random forest | B | 0.5358 | 0.7994 | 78.87% | 0.0976 |
-| Decision tree | B | 0.5155 | 0.7974 | 78.44% | 0.0133 |
-| Decision tree | A | 0.5145 | 0.7939 | 78.42% | 0.0154 |
-
-After tuning the top 3 baseline candidates (`Logistic regression / A`, `XGBoost / B`, `Logistic regression / B`), tuned **XGBoost / B** achieved the highest validation AP (`0.5558` vs. `0.5547` for tuned `Logistic regression / A`).
+- **Best CV Parameters:** `C = 1.0` (3-fold training CV AP: `0.5151`).
+- **Holdout Test Confusion Matrix (`[[TN, FP], [FN, TP]]`):** `[[9841, 2130], [1221, 1808]]`.
 
 ---
 
@@ -162,18 +147,18 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m src.predict examples/sample_customers.csv --output reports/sample_predictions.csv
 ```
 
-Optional flags: `--threshold 0.24` and `--model path/to/creditguard_model.joblib`.
+Optional flags: `--threshold 0.35` and `--model path/to/creditguard_model.joblib`.
 
 ### Input Contract Notes
 
 - Expects 31 raw features (`src/preprocessing.py` and `examples/sample_customers.csv`).
-- Ratios use decimals (`0.45` = 45%). In batch CSV scoring, `credit_utilization` above 100% is permitted (training range `0.01`–`3.96`; out-of-range inputs are counted in `outside_training_range`). In the individual assessment UI, auto-calculated utilization is capped at a `200%` (`2.0`) guardrail.
+- Ratios use decimals (`0.45` = 45%). In batch CSV scoring, `credit_utilization` above 100% is permitted (training range `0.01`–`1.25`; out-of-range inputs are counted in `outside_training_range`). In the individual assessment UI, auto-calculated utilization is capped at a `200%` (`2.0`) guardrail.
 - `delay_m1`..`delay_m6` must be non-negative whole numbers (`0` = no delay).
 - Supported `employment_type` values: `Salaried`, `Self-employed`, `Contract`, `Business owner`, `Unemployed`.
 
 ### Retraining (Requires Local Dataset Splits)
 
-If `data/processed/splits/{train,validation,test}_raw.csv` are present locally:
+If `data/generated/creditguard_v2/splits/{train,validation,test}_raw.csv` are present locally:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.train
@@ -199,38 +184,36 @@ Install the test dependencies and run `pytest`:
 ```text
 CreditGuard-AI/
 ├── app/
-│   └── app.py                      # 4-page Streamlit risk analytics dashboard (V1 production model)
+│   └── app.py                      # 4-page Streamlit risk analytics dashboard
 ├── configs/
-│   └── synthetic_scenarios.json    # V2 borrower profiles, risk weights & noise config
+│   └── synthetic_scenarios.json    # Synthetic borrower profiles, risk weights & noise config
 ├── src/
 │   ├── preprocessing.py            # Input validation, FeatureEngineer, sklearn Pipeline
-│   ├── train.py                    # V1 10-model benchmark, top-3 CV tuning, calibration, evaluation
-│   ├── evaluation.py               # Metrics, threshold selection, PSI distribution shift
+│   ├── train.py                    # 10-model benchmark, top-3 CV tuning, calibration, evaluation
+│   ├── evaluation.py               # Metrics (incl. MCC, log_loss), threshold selection, PSI
 │   ├── predict.py                  # Artifact loading, single/batch scoring, safe_csv, SQLite log
-│   ├── data_gen.py                 # V2 deterministic synthetic dataset generator
+│   ├── data_gen.py                 # Deterministic synthetic dataset generator
 │   ├── data_validate.py            # Synthetic data quality & split integrity validator
-│   ├── split_data.py               # V2 reproducible stratified 70/15/15 splitter
-│   ├── experiment_v2.py            # V2 isolated experimental training & holdout evaluation
-│   └── audit_v2.py                 # V2 explainability (SHAP/permutation) & subgroup fairness audit
+│   ├── split_data.py               # Reproducible stratified 70/15/15 splitter
+│   └── audit.py                    # Explainability (SHAP/permutation) & subgroup fairness audit
 ├── tests/
 │   ├── test_pipeline.py            # 17 unit tests (features, validation, leakage, CSV, logging)
 │   ├── test_app.py                 # 6 Streamlit UI tests (pages, all 4 presets, batch flow)
-│   └── test_data_pipeline.py       # 27 tests (validator, generator, splitter, V2 experiment & audit)
+│   └── test_data_pipeline.py       # 27 tests (validator, generator, splitter, training & audit)
 ├── models/
-│   ├── creditguard_model.joblib    # Serialized V1 production XGBoost pipeline + metadata
-│   └── model_metadata.json         # V1 production metrics, thresholds, feature importance, versions
-├── experiments/
-│   └── creditguard_v2/             # Isolated V2 experimental runs & fairness/SHAP audit reports
+│   ├── creditguard_model.joblib    # Serialized canonical calibrated LogisticRegression pipeline
+│   └── model_metadata.json         # Canonical metrics, thresholds, feature importance, versions
 ├── reports/
-│   ├── MODEL_CARD.md               # V1 production model card and policy guidance
-│   ├── data_quality_report.md      # Baseline V1 synthetic dataset quality audit
-│   ├── latest_run.json             # Latest V1 training run identifier
-│   ├── model_reports/              # Notebook EDA and experiment summary CSVs
-│   └── runs/<run_id>/              # Versioned V1 CV results, model comparison, and metrics JSON
-├── notebooks/                      # 01–05 data cleaning, EDA, feature & model notebooks
+│   ├── MODEL_CARD.md               # Model card and policy guidance
+│   ├── audit/                      # Explainability & fairness reports + plots
+│   ├── data_quality_report.md      # Data-quality audit report
+│   ├── latest_run.json             # Latest training run identifier
+│   ├── model_reports/              # Exploratory notebook summary CSVs
+│   └── runs/<run_id>/              # Versioned CV results, model comparison, and metrics JSON
+├── notebooks/                      # 01–05 exploratory data & modeling notebooks
 ├── docs/
-│   ├── ARCHITECTURE.md             # Detailed Mermaid architecture & component guide
-│   ├── V2_PIPELINE.md              # 8-stage experimental V2 synthetic data & audit workflow
+│   ├── ARCHITECTURE.md             # System architecture & Mermaid diagram
+│   ├── DATA_AND_AUDIT_PIPELINE.md  # 8-stage synthetic data, training & audit guide
 │   └── *.pdf                       # Project reference documents
 ├── examples/
 │   └── sample_customers.csv        # 10-row sample CSV template for batch scoring
@@ -244,18 +227,16 @@ CreditGuard-AI/
 
 ### Tracked vs. Ignored Files
 
-- **Committed to Git:** Source code (`src/`, `app/`, `tests/`), `configs/synthetic_scenarios.json`, notebooks, docs (`docs/ARCHITECTURE.md`, `docs/V2_PIPELINE.md`), sample CSV, dependency files, V1 production `models/creditguard_model.joblib` + `models/model_metadata.json`, lightweight `data/generated/creditguard_v2` manifests, `reports/` summaries, and V2 experimental reports/plots under `experiments/creditguard_v2/` (V2 remains experimental and is not deployed).
-- **Intentionally Gitignored (`.gitignore`):** Large raw/processed/generated datasets (`data/raw/*.csv`, `data/processed/**`, `data/generated/**/*.csv`, `data/generated/creditguard_v2_sample_1k/`, `data/generated/creditguard_v2_noisy/`), old/experimental `.joblib` checkpoints (`models/*.joblib` except `creditguard_model.joblib`, `reports/runs/**/*.joblib`, `experiments/**/*.joblib`), virtual environments (`.venv/`), caches (`__pycache__/`, `.pytest_cache/`), temporary test outputs (`reports/tmp_test/`), and local runtime logs (`reports/prediction_events.sqlite3*`, `reports/sample_predictions.csv`).
-- **Intentionally Gitignored (`.gitignore`):** Large raw/processed datasets (`data/**/*.csv`, `data/**/*.npz`), old/large notebook experiment checkpoints (`models/*.joblib` except `creditguard_model.joblib`), virtual environments (`.venv/`), caches (`__pycache__/`, `.pytest_cache/`), temporary test outputs (`reports/tmp_test/`), and local runtime logs (`reports/prediction_events.sqlite3*`, `reports/sample_predictions.csv`).
+- **Committed to Git:** Source code (`src/`, `app/`, `tests/`), `configs/synthetic_scenarios.json`, notebooks, docs (`docs/ARCHITECTURE.md`, `docs/DATA_AND_AUDIT_PIPELINE.md`), sample CSV, dependency files, `models/creditguard_model.joblib`, `models/model_metadata.json`, lightweight dataset/split manifests, and `reports/` summaries/audits.
+- **Intentionally Gitignored (`.gitignore`):** Large raw/processed/generated datasets (`data/raw/*.csv`, `data/processed/**`, `data/generated/**/*.csv`), old/experimental `.joblib` checkpoints (`models/*.joblib` except `creditguard_model.joblib`, `reports/runs/**/*.joblib`, `experiments/**/*.joblib`), virtual environments (`.venv/`), caches (`__pycache__/`, `.pytest_cache/`), temporary test outputs (`reports/tmp_test/`), and local runtime logs (`reports/prediction_events.sqlite3*`, `reports/sample_predictions.csv`).
 
 ---
 
 ## Limitations & Responsible Use
 
 - **LLM-Generated Synthetic Data:** All training, validation, and test records are synthetic. Performance on this dataset does **not** establish accuracy, calibration, or generalizability on real borrowers.
-- **Single-Feature Dominance:** In this synthetic dataset, `missed_payment_count_12m` alone accounts for most of the predictive signal (~0.784 single-feature ROC-AUC vs. ~0.794 for the full model).
-- **No Pristine External Holdout:** Earlier notebooks performed whole-dataset EDA prior to feature set design, so the test split is not an untouched external holdout.
-- **No Fairness, Temporal, or Cost Validation:** Disparate impact across protected groups, out-of-time drift, and asymmetric financial loss matrices have not been evaluated.
+- **No Fairness, Temporal, or Cost Validation:** Disparate impact on real populations, out-of-time drift, and asymmetric financial loss matrices have not been evaluated.
+- **Non-Causal Explanations:** Permutation importance and SHAP values measure statistical model dependence on synthetic data, not causal effects.
 - **Academic Demonstration Only:** Dashboard outputs are risk-scoring estimates and review flags, **not** automated credit approval or rejection decisions.
 
 ---
@@ -263,6 +244,6 @@ CreditGuard-AI/
 ## Future Improvements
 
 - Validate on real-world, temporally split credit-bureau data with an untouched out-of-time holdout.
-- Replace accuracy-based cutoff selection with cost-sensitive threshold optimization tied to expected default loss vs. review cost.
-- Conduct formal fairness and bias audits across demographic attributes before any production use.
-- Add per-customer local explainability (e.g., SHAP) and a REST inference service if integrating with external banking systems.
+- Replace F1-based cutoff selection with cost-sensitive threshold optimization tied to expected default loss vs. review cost.
+- Conduct formal fairness and bias audits on real applicant populations before any production use.
+- Expose a REST inference service if integrating with external banking systems.

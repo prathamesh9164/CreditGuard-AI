@@ -42,16 +42,21 @@ except (ImportError, ValueError):
     from src.preprocessing import RAW_FEATURES, TARGET, build_pipeline, validate_inputs
 
 
+def read_single_split(split_path):
+    data = pd.read_csv(split_path)
+    if TARGET not in data or not data[TARGET].isin([0, 1]).all() or data[TARGET].nunique() != 2:
+        raise ValueError(f"{split_path.name}: target must contain both binary classes without missing values.")
+    if "customer_id" not in data or data.customer_id.isna().any() or data.customer_id.duplicated().any():
+        raise ValueError(f"{split_path.name}: each record needs a unique customer_id.")
+    return validate_inputs(data), data[TARGET].astype(int), set(data.customer_id)
+
+
 def read_splits(data_dir):
     splits, ids = {}, []
     for name in ["train", "validation", "test"]:
-        data = pd.read_csv(data_dir / f"{name}_raw.csv")
-        if TARGET not in data or not data[TARGET].isin([0, 1]).all() or data[TARGET].nunique() != 2:
-            raise ValueError(f"{name}: target must contain both binary classes without missing values.")
-        if "customer_id" not in data or data.customer_id.isna().any() or data.customer_id.duplicated().any():
-            raise ValueError(f"{name}: each record needs a unique customer_id.")
-        ids.append(set(data.customer_id))
-        splits[name] = (validate_inputs(data), data[TARGET].astype(int))
+        x, y, part_ids = read_single_split(Path(data_dir) / f"{name}_raw.csv")
+        ids.append(part_ids)
+        splits[name] = (x, y)
     if any(ids[i] & ids[j] for i in range(3) for j in range(i + 1, 3)):
         raise ValueError("Customer IDs overlap across partitions; refusing to train.")
     return splits
@@ -89,11 +94,12 @@ def tuning_grid(family):
     return grids[family]
 
 
-def run(data_dir, output_dir, threshold_strategy="accuracy"):
-    splits = read_splits(data_dir)
-    x_train, y_train = splits["train"]
-    x_val, y_val = splits["validation"]
-    x_test, y_test = splits["test"]
+def run(data_dir, output_dir, threshold_strategy="f1"):
+    # Load ONLY train and validation splits during model, calibration, and threshold selection.
+    x_train, y_train, train_ids = read_single_split(data_dir / "train_raw.csv")
+    x_val, y_val, val_ids = read_single_split(data_dir / "validation_raw.csv")
+    if train_ids & val_ids:
+        raise ValueError("Customer IDs overlap across partitions; refusing to train.")
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run_dir = output_dir / "reports" / "runs" / run_id
     run_dir.mkdir(parents=True)
@@ -155,12 +161,16 @@ def run(data_dir, output_dir, threshold_strategy="accuracy"):
     val_prob = cal_val if use_calibration else raw_val
     threshold = choose_threshold(y_val, val_prob, strategy=threshold_strategy)
     validation = evaluate(y_val, val_prob, threshold)
-    # All selection decisions above use training or validation data only.
+    train = evaluate(y_train, final.predict_proba(x_train)[:, 1], threshold)
+    f1_thresh = choose_threshold(y_val, val_prob, strategy="f1")
+
+    # Load and evaluate holdout test split ONCE after all selections are locked.
+    x_test, y_test, test_ids = read_single_split(data_dir / "test_raw.csv")
+    if (train_ids & test_ids) or (val_ids & test_ids):
+        raise ValueError("Customer IDs overlap across partitions; refusing to train.")
     test_prob = final.predict_proba(x_test)[:, 1]
     test = evaluate(y_test, test_prob, threshold)
-    train = evaluate(y_train, final.predict_proba(x_train)[:, 1], threshold)
     test_50 = evaluate(y_test, test_prob, 0.50)
-    f1_thresh = choose_threshold(y_val, val_prob, strategy="f1")
     test_f1_opt = evaluate(y_test, test_prob, f1_thresh)
     observed, predicted = calibration_curve(y_test, test_prob, n_bins=10, strategy="quantile")
     thresholds = [{"threshold": round(float(t), 2),
@@ -174,11 +184,11 @@ def run(data_dir, output_dir, threshold_strategy="accuracy"):
         for f, m, s in zip(RAW_FEATURES, importance.importances_mean, importance.importances_std)],
         key=lambda row: row["importance"], reverse=True)
     manifest = {name: hashlib.sha256((data_dir / f"{name}_raw.csv").read_bytes()).hexdigest()
-                for name in splits}
+                for name in ["train", "validation", "test"]}
     threshold_policy = (
-        f"Maximum overall accuracy cutoff ({threshold:.2f}) on validation; beats 80.40% zero-rule baseline."
+        f"Maximum overall accuracy cutoff ({threshold:.4f}) on validation."
         if threshold_strategy == "accuracy"
-        else "Maximum F1 on validation; balanced recall/precision."
+        else f"Maximum F1 cutoff ({threshold:.4f}) on validation; balanced recall/precision."
     )
     metadata = {
         "schema_version": 1, "run_id": run_id, "created_at": datetime.now(timezone.utc).isoformat(),
@@ -256,8 +266,8 @@ def run(data_dir, output_dir, threshold_strategy="accuracy"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", type=Path, default=ROOT / "data" / "processed" / "splits")
+    parser.add_argument("--data-dir", type=Path, default=ROOT / "data" / "generated" / "creditguard_v2" / "splits")
     parser.add_argument("--output-dir", type=Path, default=ROOT)
-    parser.add_argument("--threshold-strategy", choices=["accuracy", "f1"], default="accuracy")
+    parser.add_argument("--threshold-strategy", choices=["accuracy", "f1"], default="f1")
     args = parser.parse_args()
     run(args.data_dir.resolve(), args.output_dir.resolve(), threshold_strategy=args.threshold_strategy)

@@ -1,38 +1,36 @@
-# CreditGuard AI model card
+# CreditGuard AI — Model Card
 
-Run: `20261208T085147514985Z`
+- **Run ID:** `20261209T083303875620Z`
+- **Model:** Logistic regression (`C = 1.0`), Feature Set `A` (15 selected features from 31 raw inputs)
+- **Calibration:** `sigmoid (3 training folds)` (`CalibratedClassifierCV`)
+- **Dataset Partitions (100,000 synthetic profiles):** `70,000` Train / `15,000` Validation / `15,000` Holdout Test (`20.19%` default prevalence)
+- **Operating Decision Threshold:** `0.2626` (`0.2625714171960922`, selected on validation by maximum F1)
 
-Model: XGBoost, feature set B. Calibration: none.
+## Evaluation Metrics
 
-Training / validation / test: 69,825 / 14,962 / 14,963.
+| Metric | Validation (`15,000`) | Holdout Test (`15,000`) |
+|---|---|---|
+| **Accuracy** | 77.69% | **77.66%** |
+| **Precision** | 45.87% | **45.91%** |
+| **Recall** | 58.37% | **59.69%** |
+| **F1 Score** | 0.5137 | **0.5190** |
+| **MCC** | 0.3762 | **0.3822** |
+| **ROC-AUC** | 0.7805 | **0.7892** |
+| **Average Precision (AP)** | 0.5099 | **0.5254** |
+| **Brier Score** | 0.1303 | **0.1278** |
+| **Log Loss** | 0.4148 | **0.4083** |
 
-Test Accuracy: 84.05% (beats 80.40% zero-rule baseline)
+## Intended Use
 
-Test ROC-AUC: 0.7943; Average Precision: 0.5670
-
-Precision: 74.20%; Recall: 28.55%; F1: 0.4123
-
-Brier score: 0.1198
-
-Operating Decision Threshold: 0.5900 (Maximum overall accuracy cutoff (0.59) on validation; beats 80.40% zero-rule baseline.)
-
-## Policy & Trade-off Guidance
-
-- **Max Accuracy Policy (T = 0.59):** Yields highest overall accuracy (84.05%) and precision (74.20%).
-- **Balanced Default Detection (T = 0.24):** Catches 60.37% of defaults at F1=0.5305 and accuracy=79.06%.
-
-## Intended use
-
-Academic demonstration on the existing synthetic dataset. The app reports model estimates and review flags, not credit approval decisions.
+Academic and portfolio demonstration on synthetic credit-risk data. The Streamlit application and CLI report model probability estimates and review flags, **not** automated credit approval or rejection decisions.
 
 ## Limitations
 
-- Synthetic LLM-generated labels do not establish performance on real borrowers.
-- In this synthetic dataset, missed_payment_count_12m alone accounts for most of the predictive signal (single-feature ROC-AUC ~0.784 vs full model ~0.795).
-- Uses the existing notebook partitions. Earlier whole-dataset EDA informed feature sets; this is not a pristine external holdout.
-- No fairness, temporal generalization or business-cost validation has been established.
-- Permutation importance measures model dependence, not causal effects.
+- All training, validation, and test data is 100% LLM-pipeline-generated synthetic data; scores do not establish real-world credit-risk performance.
+- No real-world temporal generalization, business-cost validation, or regulatory fairness compliance has been established.
+- Permutation importance and SHAP values measure statistical model dependence, not causal effects.
+- Demographic attributes (`age`, `gender`, `education`, `marital_status`, `region`) are excluded from predictive features and used only for subgroup auditing.
 
 ## Reproducibility
 
-The run folder contains dataset hashes, library versions, CV results, model comparison and a serialized pipeline. Preprocessing and calibration fit only on training data. The test partition is evaluated after model, calibration and threshold selection.
+Data generation (`src/data_gen.py`), quality validation (`src/data_validate.py`), stratified splitting (`src/split_data.py`), training (`src/train.py`), and explainability/fairness auditing (`src/audit.py`) are reproducible via deterministic seeds and SHA-256 manifests.

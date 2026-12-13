@@ -1,20 +1,23 @@
 """Metrics and threshold selection; the test partition never selects a threshold."""
 import numpy as np
 from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss,
-                             confusion_matrix, f1_score, precision_score, recall_score,
-                             roc_auc_score, precision_recall_curve)
+                             confusion_matrix, f1_score, log_loss, matthews_corrcoef,
+                             precision_score, recall_score, roc_auc_score, precision_recall_curve)
 
 
 def evaluate(y, probabilities, threshold=0.5):
-    predictions = (np.asarray(probabilities) >= threshold).astype(int)
+    probs = np.clip(np.asarray(probabilities, dtype=float), 1e-15, 1.0 - 1e-15)
+    predictions = (probs >= threshold).astype(int)
     return {
         "accuracy": float(accuracy_score(y, predictions)),
         "precision": float(precision_score(y, predictions, zero_division=0)),
         "recall": float(recall_score(y, predictions, zero_division=0)),
         "f1": float(f1_score(y, predictions, zero_division=0)),
-        "roc_auc": float(roc_auc_score(y, probabilities)),
-        "average_precision": float(average_precision_score(y, probabilities)),
-        "brier_score": float(brier_score_loss(y, probabilities)),
+        "mcc": float(matthews_corrcoef(y, predictions)),
+        "roc_auc": float(roc_auc_score(y, probs)),
+        "average_precision": float(average_precision_score(y, probs)),
+        "brier_score": float(brier_score_loss(y, probs)),
+        "log_loss": float(log_loss(y, probs, labels=[0, 1])),
         "confusion_matrix": confusion_matrix(y, predictions, labels=[0, 1]).tolist(),
         "rows": len(y), "default_rate": float(np.mean(y)), "threshold": float(threshold)
     }

@@ -1,4 +1,4 @@
-"""Isolated explainability and subgroup fairness audit for CreditGuard V2."""
+"""Explainability and subgroup fairness audit for CreditGuard AI."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -26,9 +26,9 @@ except (ImportError, ValueError):
 
 AUDIT_VERSION = "1.0.0"
 MIN_GROUP_SIZE = 100
-DEFAULT_EXPERIMENT_DIR = ROOT / "experiments" / "creditguard_v2" / "20261209T083303875620Z"
+DEFAULT_MODEL_PATH = ROOT / "models" / "creditguard_model.joblib"
 DEFAULT_VALIDATION_CSV = ROOT / "data" / "generated" / "creditguard_v2" / "splits" / "validation_raw.csv"
-DEFAULT_AUDIT_DIR = ROOT / "experiments" / "creditguard_v2" / "audit"
+DEFAULT_AUDIT_DIR = ROOT / "reports" / "audit"
 
 
 def compute_permutation_importance_report(pipeline, x_val, y_val, n_repeats=5, sample_size=2000, seed=42):
@@ -260,7 +260,7 @@ def _save_audit_plots(audit_dir, perm_rows, shap_res, fairness_res):
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.barh([r["feature"] for r in top_perm], [r["importance_mean"] for r in top_perm], color="#0f766e")
     ax.set_xlabel("Mean AP Drop (Validation Permutation Importance)")
-    ax.set_title("CreditGuard V2 — Top 10 Features (Permutation Importance)")
+    ax.set_title("CreditGuard AI — Top 10 Features (Permutation Importance)")
     ax.grid(axis="x", alpha=0.25)
     fig.tight_layout()
     p1 = audit_dir / "feature_importance.png"
@@ -279,7 +279,7 @@ def _save_audit_plots(audit_dir, perm_rows, shap_res, fairness_res):
             max_display=10,
             show=False,
         )
-        plt.title("CreditGuard V2 — End-to-End SHAP Summary (Validation Sample)")
+        plt.title("CreditGuard AI — End-to-End SHAP Summary (Validation Sample)")
         plt.tight_layout()
         p2 = audit_dir / "shap_summary.png"
         plt.savefig(p2, dpi=150, bbox_inches="tight")
@@ -307,7 +307,7 @@ def _save_audit_plots(audit_dir, perm_rows, shap_res, fairness_res):
             ax.grid(axis="y", alpha=0.25)
         axes[0].set_ylabel("Rate")
         axes[-1].legend(loc="upper right", fontsize=8)
-        fig.suptitle("CreditGuard V2 — Subgroup Fairness Metrics (Validation, Synthetic Data)")
+        fig.suptitle("CreditGuard AI — Subgroup Fairness Metrics (Validation, Synthetic Data)")
         fig.tight_layout()
         p3 = audit_dir / "fairness_subgroups.png"
         fig.savefig(p3, dpi=150)
@@ -319,7 +319,7 @@ def _save_audit_plots(audit_dir, perm_rows, shap_res, fairness_res):
 
 def _render_explainability_md(exp_report):
     lines = [
-        "# CreditGuard V2 — Explainability Audit Report",
+        "# CreditGuard AI — Explainability Audit Report",
         "",
         f"- **Audit timestamp (UTC):** `{exp_report['created_at']}`",
         f"- **Dataset ID:** `{exp_report['dataset_id']}` (100% LLM-generated synthetic data)",
@@ -363,7 +363,7 @@ def _render_explainability_md(exp_report):
 
 def _render_fairness_md(fair_report):
     lines = [
-        "# CreditGuard V2 — Subgroup Fairness Audit Report",
+        "# CreditGuard AI — Subgroup Fairness Audit Report",
         "",
         f"- **Audit timestamp (UTC):** `{fair_report['created_at']}`",
         f"- **Dataset ID:** `{fair_report['dataset_id']}` (100% LLM-generated synthetic data)",
@@ -409,19 +409,19 @@ def _render_fairness_md(fair_report):
 
 
 def run_audit(
-    experiment_dir=DEFAULT_EXPERIMENT_DIR,
+    model_path=DEFAULT_MODEL_PATH,
     validation_csv=DEFAULT_VALIDATION_CSV,
     audit_dir=DEFAULT_AUDIT_DIR,
     min_group_size=MIN_GROUP_SIZE,
     seed=42,
 ):
-    """Run read-only explainability and fairness audit on the V2 experimental model."""
-    experiment_dir = Path(experiment_dir)
+    """Run read-only explainability and fairness audit on the canonical CreditGuard AI model."""
+    model_path = Path(model_path)
+    if model_path.is_dir():
+        model_path = model_path / "creditguard_model.joblib"
     validation_csv = Path(validation_csv)
     audit_dir = Path(audit_dir)
     audit_dir.mkdir(parents=True, exist_ok=True)
-
-    model_path = experiment_dir / "experimental_model.joblib"
     artifact = joblib.load(model_path)
     pipeline = artifact["pipeline"]
     meta = artifact["metadata"]
@@ -430,7 +430,7 @@ def run_audit(
     raw_df = pd.read_csv(validation_csv)
     x_val = validate_inputs(raw_df)
     y_val = raw_df[TARGET].astype(int).to_numpy()
-    threshold = float(meta["selected_threshold"])
+    threshold = float(meta.get("threshold", meta.get("selected_threshold")))
     val_probs = pipeline.predict_proba(x_val)[:, 1]
     y_pred = (val_probs >= threshold).astype(int)
 
@@ -457,7 +457,7 @@ def run_audit(
         "model_artifact_sha256": model_sha,
         "split_manifest_sha256": meta.get("split_manifest_sha256"),
         "validation_csv_sha256": val_sha,
-        "selected_model": meta.get("selected_model"),
+        "selected_model": meta.get("model_name", meta.get("selected_model")),
         "feature_set": meta.get("feature_set"),
         "selected_threshold": threshold,
         "validation_rows": int(len(raw_df)),
@@ -484,7 +484,7 @@ def run_audit(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--experiment-dir", type=Path, default=DEFAULT_EXPERIMENT_DIR)
+    parser.add_argument("--model-path", type=Path, default=DEFAULT_MODEL_PATH)
     parser.add_argument("--validation-csv", type=Path, default=DEFAULT_VALIDATION_CSV)
     parser.add_argument("--audit-dir", type=Path, default=DEFAULT_AUDIT_DIR)
     parser.add_argument("--min-group-size", type=int, default=MIN_GROUP_SIZE)
@@ -492,7 +492,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     exp_r, fair_r = run_audit(
-        experiment_dir=args.experiment_dir,
+        model_path=args.model_path,
         validation_csv=args.validation_csv,
         audit_dir=args.audit_dir,
         min_group_size=args.min_group_size,
