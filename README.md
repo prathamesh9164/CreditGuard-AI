@@ -7,7 +7,7 @@ An end-to-end credit card default prediction and risk analytics platform built w
 
 ## Live Demo
 
-- **Streamlit Community Cloud:** *Live demo URL pending deployment* (entrypoint: `app/app.py` on `main`).
+- **Streamlit Community Cloud:** [https://creditguard-ai-45.streamlit.app/](https://creditguard-ai-45.streamlit.app/) (entrypoint: `app/app.py` on `main`).
 
 ---
 
