@@ -34,6 +34,11 @@ def load_artifact(path=ROOT / "models" / "creditguard_model.joblib"):
         raise ValueError("Unsupported model artifact. Retrain with python -m src.train.")
     if artifact["metadata"].get("schema_version") != 1:
         raise ValueError("Unsupported input schema version.")
+    meta_path = path.parent / "model_metadata.json"
+    if meta_path.exists():
+        sidecar = json.loads(meta_path.read_text(encoding="utf-8"))
+        if sidecar.get("run_id") == artifact["metadata"].get("run_id"):
+            artifact = {**artifact, "metadata": {**artifact["metadata"], **sidecar}}
     return artifact
 
 

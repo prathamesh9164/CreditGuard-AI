@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -68,3 +69,20 @@ def test_batch_scoring_upload_flow():
     exported = safe_csv(results)
     assert len(exported) > 0
     assert pd.read_csv(pd.io.common.BytesIO(exported)).shape[0] == len(batch_df)
+
+
+def test_production_threshold_consistency():
+    meta = json.loads((APP.parents[1] / "models" / "model_metadata.json").read_text(encoding="utf-8"))
+    artifact = load_artifact()
+    assert meta["threshold"] == 0.3185
+    assert artifact["metadata"]["threshold"] == meta["threshold"]
+
+    batch_df = read_customer_csv(SAMPLE_CSV.read_bytes())
+    batch_res, batch_summary = score(batch_df, artifact)
+    single_res, single_summary = score(batch_df.iloc[[0]], artifact)
+    assert batch_summary["threshold"] == 0.3185
+    assert single_summary["threshold"] == 0.3185
+    assert (batch_res["threshold"] == 0.3185).all()
+    assert single_res["threshold"].iloc[0] == 0.3185
+    assert (batch_res["predicted_default"] == (batch_res["default_probability"] >= 0.3185).astype(int)).all()
+    assert single_res["predicted_default"].iloc[0] == int(single_res["default_probability"].iloc[0] >= 0.3185)

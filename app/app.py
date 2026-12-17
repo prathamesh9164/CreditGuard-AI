@@ -87,24 +87,26 @@ st.markdown("""<style>
 
 
 @st.cache_resource
-def cached_model(path_str, modified_ts):
+def cached_model(path_str, modified_ts, meta_modified_ts=0):
     return load_artifact(path_str)
 
 
 model_path = ROOT / "models" / "creditguard_model.joblib"
+meta_path = ROOT / "models" / "model_metadata.json"
 if not model_path.exists():
     st.title("CreditGuard Risk Analytics")
     st.info("Trained model artifact not detected. Run `python -m src.train` to train the production model.")
     st.stop()
 
 try:
-    artifact = cached_model(str(model_path), model_path.stat().st_mtime_ns)
+    meta_mtime = meta_path.stat().st_mtime_ns if meta_path.exists() else 0
+    artifact = cached_model(str(model_path), model_path.stat().st_mtime_ns, meta_mtime)
 except Exception:
     st.error("Error loading model artifact. Please verify the environment packages.")
     st.stop()
 
 meta = artifact["metadata"]
-threshold_default = float(meta.get("threshold", 0.2626))
+threshold_default = float(meta.get("threshold", 0.3185))
 
 # Sidebar Navigation
 with st.sidebar:
@@ -481,6 +483,6 @@ else:
 
     with st.expander("Model Specifications & Architecture", expanded=False):
         st.write(f"• **Algorithm Architecture:** {meta['model_name']} ({meta.get('feature_set', 'A')} Feature Set)")
-        st.write(f"• **Optimized Decision Cutoff:** {meta.get('threshold', 0.2626):.4f}")
+        st.write(f"• **Optimized Decision Cutoff:** {meta.get('threshold', 0.3185):.4f}")
         st.write(f"• **Probability Calibration:** {meta.get('calibration_method', 'Sigmoid Scaling')}")
         st.write(f"• **Input Data Fields:** {', '.join(RAW_FEATURES)}")

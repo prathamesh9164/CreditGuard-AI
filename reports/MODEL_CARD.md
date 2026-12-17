@@ -4,17 +4,17 @@
 - **Model:** Logistic regression (`C = 1.0`), Feature Set `A` (15 selected features from 31 raw inputs)
 - **Calibration:** `sigmoid (3 training folds)` (`CalibratedClassifierCV`)
 - **Dataset Partitions (100,000 synthetic profiles):** `70,000` Train / `15,000` Validation / `15,000` Holdout Test (`20.19%` default prevalence)
-- **Operating Decision Threshold:** `0.2626` (`0.2625714171960922`, selected on validation by maximum F1)
+- **Operating Decision Threshold:** `0.3185` (selected on validation via `max_recall_at_prec_50`; updated from initial F1-optimal cutoff `0.2626`)
 
 ## Evaluation Metrics
 
 | Metric | Validation (`15,000`) | Holdout Test (`15,000`) |
 |---|---|---|
-| **Accuracy** | 77.69% | **77.66%** |
-| **Precision** | 45.87% | **45.91%** |
-| **Recall** | 58.37% | **59.69%** |
-| **F1 Score** | 0.5137 | **0.5190** |
-| **MCC** | 0.3762 | **0.3822** |
+| **Accuracy** | 79.81% | **80.11%** |
+| **Precision** | 50.02% | **50.72%** |
+| **Recall** | 50.12% | **52.56%** |
+| **F1 Score** | 0.5007 | **0.5162** |
+| **MCC** | 0.3742 | **0.3912** |
 | **ROC-AUC** | 0.7805 | **0.7892** |
 | **Average Precision (AP)** | 0.5099 | **0.5254** |
 | **Brier Score** | 0.1303 | **0.1278** |

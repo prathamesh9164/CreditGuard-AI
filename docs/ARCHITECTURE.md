@@ -15,7 +15,7 @@ flowchart TD
     end
 
     subgraph Training["Canonical Training & Auditing"]
-        TR["src/train.py\n10 Candidates, Top-3 Stratified CV, Sigmoid Calibration,\nValidation Threshold (T=0.2626), One-Time Test Eval"]
+        TR["src/train.py\n10 Candidates, Top-3 Stratified CV, Sigmoid Calibration,\nValidation Threshold (T=0.3185), One-Time Test Eval"]
         AUD["src/audit.py\nPermutation Importance, SHAP & Subgroup Fairness (95% Wilson CIs)"]
         ARTIFACT["models/creditguard_model.joblib\n(CalibratedClassifierCV + LogisticRegression Set A)"]
         META["models/model_metadata.json\nreports/MODEL_CARD.md\nreports/audit/"]
@@ -29,7 +29,7 @@ flowchart TD
         VAL["src/preprocessing.py :: validate_inputs()\n31 raw features, types, counts, non-negative check"]
         FE["FeatureEngineer (Stateless)\nRecomputes 11 derived ratios & delay stats"]
         CT["ColumnTransformer\nNumeric: Median Imputer + Indicator + StandardScaler\nCategory: Mode Imputer + OneHotEncoder"]
-        CLF["Calibrated LogisticRegression\n(Feature Set A, T=0.2626)"]
+        CLF["Calibrated LogisticRegression\n(Feature Set A, T=0.3185)"]
         VAL --> FE --> CT --> CLF
     end
 
@@ -55,6 +55,6 @@ flowchart TD
 
 1. **Data Generation, Validation & Splitting (`src/data_gen.py`, `src/data_validate.py`, `src/split_data.py`):** Generates 100,000 reproducible 42-column synthetic borrower records, validates schema/consistency/dominance, and produces stratified `70,000 / 15,000 / 15,000` splits with SHA-256 manifests.
 2. **Preprocessing & Feature Contract (`src/preprocessing.py`):** Enforces the 31-feature raw input schema (`RAW_FEATURES`), recomputes 11 derived features inside stateless `FeatureEngineer`, and applies `ColumnTransformer` preprocessing inside the serialized `Pipeline`.
-3. **Training & Evaluation (`src/train.py`, `src/evaluation.py`):** Compares 10 baseline pipelines, tunes the top 3 via 3-fold `StratifiedKFold` `GridSearchCV`, compares sigmoid calibration on validation Brier score, selects the threshold on validation (`f1` strategy, `T = 0.2626`), and evaluates once on the holdout test split (`Accuracy`, `Precision`, `Recall`, `F1`, `MCC`, `ROC-AUC`, `AP`, `Brier`, `Log Loss`).
+3. **Training & Evaluation (`src/train.py`, `src/evaluation.py`):** Compares 10 baseline pipelines, tunes the top 3 via 3-fold `StratifiedKFold` `GridSearchCV`, compares sigmoid calibration on validation Brier score, locks the operating threshold on validation (`T = 0.3185` via `max_recall_at_prec_50`, updated from initial F1 `0.2626`), and evaluates once on the holdout test split (`Accuracy`, `Precision`, `Recall`, `F1`, `MCC`, `ROC-AUC`, `AP`, `Brier`, `Log Loss`).
 4. **Explainability & Fairness Audit (`src/audit.py`):** Computes validation permutation importance, end-to-end `shap.PermutationExplainer` values, and subgroup fairness metrics with 95% Wilson confidence intervals (`reports/audit/`).
 5. **Scoring, CLI & Dashboard (`src/predict.py`, `app/app.py`):** Serves single-customer and batch CSV scoring with `safe_csv()` formula escaping and aggregate-only SQLite/PSI logging.

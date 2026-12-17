@@ -73,7 +73,7 @@ flowchart LR
     INPUT["Raw Customer Input\n(31 Features via UI or CSV)"] --> VAL["validate_inputs()\nSchema & Range Checks"]
     VAL --> FE["FeatureEngineer\n11 Derived Ratios & Delay Stats"]
     FE --> CT["ColumnTransformer\nImputer + Scaler + OneHotEncoder"]
-    CT --> CLF["Calibrated LogisticRegression\n(Feature Set A, T = 0.2626)"]
+    CT --> CLF["Calibrated LogisticRegression\n(Feature Set A, T = 0.3185)"]
     CLF --> OUT["PD Score, Review Flag &\nsafe_csv() Export"]
     CLF --> MON["Aggregate SQLite Log &\nPSI Drift Check (>=100 rows)"]
 ```
@@ -95,7 +95,7 @@ For the full system architecture diagram and end-to-end synthetic data/audit wor
    - Tunes the **top 3** baseline candidates by validation Average Precision (AP) using 3-fold `StratifiedKFold` `GridSearchCV` strictly inside the training split.
 4. **Calibration & Threshold Selection (`src/train.py`, `src/evaluation.py`):**
    - Compares 3-fold training-fold sigmoid calibration (`CalibratedClassifierCV`) against raw probabilities using **validation Brier score** (`0.130339` sigmoid vs `0.130343` raw → sigmoid-calibrated model selected).
-   - Selects the default operating threshold on **validation data** maximizing F1 (`T = 0.2626`; `--threshold-strategy accuracy` is also supported).
+   - Selects the operating threshold on **validation data** (`T = 0.3185` via `max_recall_at_prec_50`, updated from initial F1 cutoff `0.2626`; `--threshold-strategy accuracy` is also supported).
 5. **Final Test Evaluation & Auditing (`src/train.py`, `src/audit.py`):**
    - Evaluates once on the 15,000-row holdout test partition after all model, calibration, and threshold decisions are locked.
    - Audits global permutation importance, end-to-end SHAP explanations, and subgroup fairness metrics on validation data (`reports/audit/`).
@@ -106,22 +106,22 @@ For the full system architecture diagram and end-to-end synthetic data/audit wor
 
 All metrics below are taken directly from [models/model_metadata.json](models/model_metadata.json) and [reports/MODEL_CARD.md](reports/MODEL_CARD.md) (run `20261209T083303875620Z`).
 
-### Canonical Model: Validation vs. Holdout Test (`Logistic regression`, Feature Set A, `CalibratedClassifierCV`, `T = 0.2626`)
+### Canonical Model: Validation vs. Holdout Test (`Logistic regression`, Feature Set A, `CalibratedClassifierCV`, `T = 0.3185`)
 
 | Metric | Validation (`n = 15,000`) | Holdout Test (`n = 15,000`) |
 |---|---|---|
-| **Accuracy** | 77.69% | **77.66%** |
-| **Precision** | 45.87% | **45.91%** |
-| **Recall** | 58.37% | **59.69%** |
-| **F1 Score** | 0.5137 | **0.5190** |
-| **MCC** | 0.3762 | **0.3822** |
+| **Accuracy** | 79.81% | **80.11%** |
+| **Precision** | 50.02% | **50.72%** |
+| **Recall** | 50.12% | **52.56%** |
+| **F1 Score** | 0.5007 | **0.5162** |
+| **MCC** | 0.3742 | **0.3912** |
 | **ROC-AUC** | 0.7805 | **0.7892** |
 | **Average Precision (AP)** | 0.5099 | **0.5254** |
 | **Brier Score** | 0.1303 | **0.1278** |
 | **Log Loss** | 0.4148 | **0.4083** |
 
 - **Best CV Parameters:** `C = 1.0` (3-fold training CV AP: `0.5151`).
-- **Holdout Test Confusion Matrix (`[[TN, FP], [FN, TP]]`):** `[[9841, 2130], [1221, 1808]]`.
+- **Holdout Test Confusion Matrix (`[[TN, FP], [FN, TP]]`):** `[[10424, 1547], [1437, 1592]]`.
 
 ---
 

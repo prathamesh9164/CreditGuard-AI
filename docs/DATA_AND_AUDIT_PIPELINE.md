@@ -31,7 +31,7 @@
 ```
 
 ### 4–6. Training, CV Selection & Holdout Test Evaluation (`src/train.py`)
-- Trains 10 candidate pipelines (5 families × Feature Sets `A` and `B`) on `train_raw.csv`, tunes the top 3 via 3-fold `StratifiedKFold` `GridSearchCV` (`scoring="average_precision"`), checks 3-fold sigmoid calibration on `validation_raw.csv` Brier score, selects the F1-optimal threshold on validation (`T = 0.2626`), and loads/evaluates `test_raw.csv` **once** after all selections are locked.
+- Trains 10 candidate pipelines (5 families × Feature Sets `A` and `B`) on `train_raw.csv`, tunes the top 3 via 3-fold `StratifiedKFold` `GridSearchCV` (`scoring="average_precision"`), checks 3-fold sigmoid calibration on `validation_raw.csv` Brier score, locks the validation operating threshold (`T = 0.3185` via `max_recall_at_prec_50`, updated from initial F1 `0.2626`), and loads/evaluates `test_raw.csv` **once** after all selections are locked.
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.train
